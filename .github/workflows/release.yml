@@ -4,7 +4,6 @@ on:
   push:
     tags:
       - "v*"
-      - "agent-v*"
 
 permissions:
   contents: write
@@ -43,47 +42,6 @@ jobs:
 
       - name: Publish to npm
         run: npm publish --provenance --access public
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
-
-  publish-pypi:
-    if: startsWith(github.ref, 'refs/tags/agent-v')
-    runs-on: ubuntu-latest
-    environment: pypi
-
-    defaults:
-      run:
-        working-directory: apps/agent
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: apps/agent/pyproject.toml
-
-      - name: Install build tools
-        run: pip install build
-
-      - name: Install dependencies
-        run: pip install -e ".[dev]"
-
-      - name: Test
-        run: pytest
-
-      - name: Build package
-        run: python -m build
-
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          packages-dir: apps/agent/dist/
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

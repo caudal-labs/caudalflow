@@ -1,1 +1,0 @@
-"""CaudalFlow Copilot agent package."""

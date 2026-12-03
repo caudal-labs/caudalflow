@@ -19,7 +19,7 @@ npm test               # Vitest — run all unit tests
 npm run test:watch     # Vitest in watch mode
 ```
 
-The legacy Python LangGraph agent (`apps/agent`, `npm run dev:agent` / `dev:copilot`) is no longer wired to the frontend; the sidebar uses the BFF's TypeScript agent.
+`npm run dev:copilot` starts both in one terminal.
 
 ## Tech Stack
 
@@ -65,7 +65,6 @@ src/                             # Frontend React app
 └── utils/                       # systemPrompts.ts, nodeLayout.ts, image.ts
 
 apps/
-├── agent/                       # Legacy LangGraph Python agent (not wired to the frontend)
 ├── bff/                         # Backend-for-Frontend
 │   └── src/
 │       ├── server.ts            # Hono: /api/llm proxy + /api/agent
@@ -185,13 +184,9 @@ npm publish --access public
 
 All subsequent releases use OIDC — no tokens, no secrets. The release workflow runs lint + test + build before publishing with `--provenance` (links the package to the exact commit and Actions run).
 
-### Agent (PyPI)
-
-Agent has its own version in `apps/agent/pyproject.toml`. Tag with `agent-v*` to trigger PyPI publishing via OIDC trusted publishing.
-
 ## Environment Variables
 
-### BFF (`apps/bff/.env`, optional — see `apps/bff/.env.example`; the legacy `apps/agent/.env` is still read if present)
+### BFF (`apps/bff/.env`, optional — see `apps/bff/.env.example`, or the legacy `apps/agent/.env` if present)
 
 All optional: keys can be set in Settings instead. The canvas chats and the sidebar agent read the same ones.
 
