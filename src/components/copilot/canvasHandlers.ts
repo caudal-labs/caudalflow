@@ -20,6 +20,25 @@ export function createNodeAtEnd(topic: string): string {
   );
 }
 
+export function handleCreateChatNode(args: {
+  topic: string;
+  initialAssistantMessage?: string;
+  label?: string;
+  color?: string;
+}): string {
+  const nodeId = createNodeAtEnd(args.topic);
+  if (args.label || args.color) {
+    useFlowStore.getState().updateNodeData(nodeId, {
+      ...(args.label ? { label: args.label } : {}),
+      ...(args.color ? { color: args.color } : {}),
+    });
+  }
+  const chat = useChatStore.getState();
+  chat.initConversation(nodeId);
+  if (args.initialAssistantMessage) chat.addMessage(nodeId, 'assistant', args.initialAssistantMessage);
+  return `created node ${nodeId}`;
+}
+
 export function handleCreateBranchFromNode(args: {
   parentNodeId: string;
   topic: string;

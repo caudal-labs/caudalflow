@@ -169,25 +169,38 @@
     "noData": "未提供图表数据。"
   },
   "copilot": {
-    "nodesAvailable": "{{count}} 个画布节点可用于 Copilot",
     "chat": {
       "title": "CaudalFlow 助手",
-      "modalHeaderTitle": "CaudalFlow 助手",
-      "welcomeMessageText": "有什么我可以帮助您的？",
+      "welcomeMessageText": "让我在画布上帮你搭建：创建对话、分支、合并。",
       "chatInputPlaceholder": "输入消息...",
       "chatDisclaimerText": "AI 可能会犯错。请核实重要信息。",
       "chatToggleOpenLabel": "打开聊天",
       "chatToggleCloseLabel": "关闭聊天",
-      "assistantMessageToolbarCopyMessageLabel": "复制",
-      "assistantMessageToolbarThumbsUpLabel": "点赞",
-      "assistantMessageToolbarThumbsDownLabel": "点踩",
-      "assistantMessageToolbarReadAloudLabel": "朗读",
-      "assistantMessageToolbarRegenerateLabel": "重新生成",
-      "userMessageToolbarCopyMessageLabel": "复制",
-      "userMessageToolbarEditMessageLabel": "编辑",
-      "connecting": "连接中...",
-      "demoMode": "演示模式",
-      "runtimeNotAvailable": "CopilotKit 运行时不可用。正在以演示模式运行。"
+      "newConversation": "新对话",
+      "send": "发送",
+      "stop": "停止",
+      "noProvider": "未选择 LLM 提供商",
+      "mockProvider": "助手需要真实的 LLM 提供商。请打开设置并选择一个（Anthropic、OpenAI、Gemini、DeepSeek、通义千问、Fireworks 或自定义）——它使用与画布对话相同的提供商、模型和 API 密钥。",
+      "errorPrefix": "错误：",
+      "stepLimit": "（已达到最大步骤数而停止。如需继续，请告诉我。）",
+      "nodePreview": "节点预览",
+      "noAssistantReply": "暂无助手回复。",
+      "mergePlan": "合并计划",
+      "focus": "定位"
+    },
+    "tools": {
+      "createChatNode": "已创建对话",
+      "createBranchFromNode": "已创建分支",
+      "mergeChatNodes": "已合并",
+      "appendNodeMessage": "已添加消息",
+      "deleteChatNode": "已删除节点",
+      "updateChatNode": "已更新节点",
+      "focusChatNode": "已定位节点",
+      "highlightWorkspaceFinding": "已标记发现",
+      "renderNodePreview": "节点预览",
+      "renderMergePlan": "合并计划",
+      "renderBranchProposal": "分支建议",
+      "renderChart": "图表"
     }
   },
   "common": {

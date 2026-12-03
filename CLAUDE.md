@@ -8,13 +8,9 @@ Visual canvas for AI conversations — branch, explore in parallel, merge insigh
 # Frontend only (mock provider)
 npm run dev            # Dev server at http://localhost:5173
 
-# Full stack (frontend + BFF + LangGraph agent)
-npm run dev:copilot    # Launches all three concurrently
-
-# Individual services
-npm run dev:ui         # Frontend only (alias for vite)
-npm run dev:bff        # BFF server at http://localhost:4000
-npm run dev:agent      # LangGraph agent at http://localhost:8133
+# Real providers + sidebar agent: frontend + BFF
+npm run dev:ui         # Frontend only (alias for vite); proxies /api/llm and /api/agent to BFF_URL (default :4000)
+npm run dev:bff        # BFF server at http://localhost:4000 (reads apps/agent/.env)
 
 # Quality
 npm run build          # Type-check + production build (tsc -b && vite build)
@@ -23,12 +19,7 @@ npm test               # Vitest — run all unit tests
 npm run test:watch     # Vitest in watch mode
 ```
 
-### Agent Setup (first time)
-
-```bash
-npm run install:agent  # Creates .venv and installs Python deps
-# Configure apps/agent/.env with API keys (ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY)
-```
+The legacy Python LangGraph agent (`apps/agent`, `npm run dev:agent` / `dev:copilot`) is no longer wired to the frontend; the sidebar uses the BFF's TypeScript agent.
 
 ## Tech Stack
 
@@ -36,14 +27,12 @@ npm run install:agent  # Creates .venv and installs Python deps
 - React 19, TypeScript 5.9, Vite 8
 - @xyflow/react 12 for the canvas (nodes, edges, selection, viewport)
 - Zustand 5 for state (flowStore, chatStore, settingsStore, workspaceStore)
-- CopilotKit v2 for agent sidebar integration
 - Recharts 3 for generative UI charts
 - Tailwind CSS 4 for styling
 - Vitest for testing
 
 ### Backend
-- Hono server (BFF) — CopilotKit Runtime endpoint + LLM proxy
-- LangGraph Python agent with multi-LLM support (Anthropic, OpenAI, Gemini)
+- Hono server (BFF) — LLM proxy (`/api/llm`) + sidebar agent (`/api/agent`, Vercel AI SDK), deployable on Vercel (`vercel.json`)
 
 ## Project Structure
 
@@ -51,38 +40,38 @@ npm run install:agent  # Creates .venv and installs Python deps
 src/                             # Frontend React app
 ├── components/
 │   ├── canvas/                  # Canvas, CanvasControls, MergeSelectionPopup
-│   ├── copilot/                 # Agent integration layer
-│   │   ├── CanvasCopilotBridge  # Registers 12 frontend tools for the agent
-│   │   ├── canvasAgentState     # Serializes canvas state for agent sync
+│   ├── copilot/                 # Sidebar agent UI
+│   │   ├── CustomCopilotChat    # The sidebar (uses hooks/useAgent)
+│   │   ├── AgentChatMessage / AgentToolCard  # Messages with tool calls in order
+│   │   ├── canvasAgentState     # Serializes canvas state for the agent
 │   │   ├── canvasHandlers       # Tool implementations (create/branch/merge/delete/update)
-│   │   ├── BranchProposalCard   # Generative UI: branch suggestions
-│   │   ├── ChartRenderer        # Generative UI: pie/bar/line charts
-│   │   └── CopilotKitProviderShell  # CopilotKit provider config
+│   │   └── BranchProposalCard, MergePlanCard, NodePreviewCard, ChartRenderer  # Generative UI cards
 │   ├── nodes/                   # ChatNode, ChatMessage, ChatInput, SelectionPopup
 │   ├── edges/                   # TopicEdge (custom edge renderer)
 │   └── ui/                      # SettingsPanel, HelpGuide, WorkspaceSelector, WelcomePopup
 ├── hooks/
 │   ├── useChatNode              # Chat logic (used during branching/merging)
 │   ├── useNodeCopilotChat       # Copilot-aware chat with agent context sync
+│   ├── useAgent                 # Sidebar agent turns (runs the tool loop)
 │   ├── usePersistence           # localStorage auto-save
 │   ├── useAutoScroll            # Scroll-to-bottom on new messages
 │   └── useTextSelection         # Text selection for branching
 ├── stores/                      # flowStore, chatStore, settingsStore, workspaceStore
 ├── services/
 │   ├── llm.ts                   # Streaming orchestrator
+│   ├── agent/                   # Sidebar agent: tools.ts (shared tool schemas), agentLoop, client (SSE), executeTool, types (wire protocol)
 │   └── providers/               # LLM providers: mock, openai, anthropic, gemini, deepseek, qwen, fireworks, custom; models.ts = model catalog + per-model params
 ├── types/                       # chat.ts, flow.ts, workspace.ts
 └── utils/                       # systemPrompts.ts, nodeLayout.ts, image.ts
 
 apps/
-├── agent/                       # LangGraph Python agent
-│   ├── main.py                  # Entry point — loads env, selects runtime
-│   ├── src/
-│   │   ├── prompts.py           # System prompt with canvas state shape & tool docs
-│   │   └── runtime.py           # Agent factory (Anthropic, OpenAI, Gemini)
-│   └── tests/
+├── agent/                       # Legacy LangGraph Python agent (not wired to the frontend)
 ├── bff/                         # Backend-for-Frontend
-│   └── src/server.ts            # Hono: /api/copilotkit + /api/llm proxy
+│   └── src/
+│       ├── server.ts            # Hono: /api/llm proxy + /api/agent
+│       ├── providers.ts         # The one provider table (URLs, env keys, agent SDK) for both routes
+│       ├── agent.ts             # /api/agent: one streamText step, client-side tools, SSE events
+│       └── agentPrompt.ts       # Agent system prompt + canvas state
 └── mcp/                         # MCP server (stub, not yet implemented)
 ```
 
@@ -91,16 +80,13 @@ apps/
 ### Client-Server Overview
 
 ```
-Browser (React)  ──►  BFF (Hono :4000)  ──►  LangGraph Agent (:8133)
-       │                    │
-       │                    └──► LLM APIs (Anthropic/OpenAI/Gemini/DeepSeek/Qwen/Fireworks — proxied)
-       │
-       └──► CopilotKit sidebar ◄──► Agent via BFF /api/copilotkit
+Browser (React)  ──►  BFF (Hono :4000)  ──►  LLM APIs (Anthropic/OpenAI/Gemini/DeepSeek/Qwen/Fireworks/custom)
+   canvas chats  ── /api/llm   (raw proxy)
+   sidebar agent ── /api/agent (Vercel AI SDK, one model step per request)
 ```
 
-- **Frontend** — React canvas + CopilotKit sidebar. Registers 12 frontend tools the agent can call.
-- **BFF** — Hono server that hosts the CopilotKit Runtime (connects to LangGraph) and proxies LLM requests with server-side API keys.
-- **Agent** — LangGraph Python agent that receives canvas state and can manipulate it through frontend tools.
+- **Frontend** — React canvas + sidebar agent. The 12 agent tools run in the browser against the Zustand stores.
+- **BFF** — Hono server: proxies canvas chat requests and runs the sidebar agent's model calls, with the Settings API key or the server env key.
 
 ### State Management — 4 Zustand stores
 
@@ -109,17 +95,17 @@ Browser (React)  ──►  BFF (Hono :4000)  ──►  LangGraph Agent (:8133)
 - **settingsStore** — LLM config, UI preferences (persisted to localStorage; API keys now in BFF)
 - **workspaceStore** — multi-workspace management
 
-### Agent System (CopilotKit + LangGraph)
+### Agent System (BFF `/api/agent` + browser-side tools)
 
-The agent operates the canvas through 12 frontend tools registered via `CanvasCopilotBridge`:
+The agent operates the canvas through 12 tools defined once in `services/agent/tools.ts` (zod schemas shared by BFF and browser):
 - **Canvas mutations:** createChatNode, createBranchFromNode, mergeChatNodes, deleteChatNode, updateChatNode, focusChatNode
 - **Messages:** appendNodeMessage
 - **Insights:** highlightWorkspaceFinding
 - **Generative UI:** renderNodePreview, renderMergePlan, renderBranchProposal, renderChart
 
-Canvas state is serialized and synced to the agent every 80ms (debounced) via `canvasAgentState.ts`. The agent's system prompt (`apps/agent/src/prompts.py`) documents the full state shape and all tool signatures.
+Loop (`services/agent/agentLoop.ts`, driven by `hooks/useAgent`): the browser POSTs `{ messages, canvasState, llmConfig }` to `/api/agent` with the Settings key in `x-api-key`; the BFF runs one `streamText` step (tools have no `execute`) and streams SSE `data:` events (`text_delta`, `tool_call`, `step_finish` with the step's messages, `error`); the browser runs the tool calls via `executeTool.ts` → `canvasHandlers`, appends tool results and repeats until the model stops calling tools (max 12 steps). The full message history, including reasoning parts, round-trips through the browser, so reasoning models keep working across tool calls. Canvas state (`canvasAgentState.ts`) is rebuilt for every step and goes in the system prompt (`apps/bff/src/agentPrompt.ts`).
 
-The Python agent (`apps/agent/src/runtime.py`) auto-detects the configured LLM from `AGENT_RUNTIME` env var and supports Anthropic, OpenAI, and Gemini.
+Provider parity by construction: the agent uses the provider, model, endpoint and Qwen region from Settings and the same provider table as `/api/llm` (`apps/bff/src/providers.ts`). Anthropic, OpenAI (Responses API) and Gemini use their native AI SDK clients; DeepSeek, Qwen, Fireworks and Custom use `@ai-sdk/openai-compatible`. `temperature` follows `supportsTemperature` from `models.ts`. Mock → a message asking to pick a real provider; a missing key → an error naming the env var.
 
 ### LLM Provider System (Frontend)
 
@@ -170,13 +156,7 @@ Every provider implements `LLMProvider` interface (`services/providers/types.ts`
 3. `src/components/ui/SettingsPanel.tsx` — add config UI section
 4. `src/stores/settingsStore.ts` — add default endpoint/model
 
-Also add proxy config in `apps/bff/src/server.ts` if the provider needs server-side API keys.
-
-## Adding a New Agent LLM Runtime
-
-1. `apps/agent/src/runtime.py` — add detection logic in `_get_llm()` and a new runtime name
-2. `apps/agent/.env` — add the new API key env var
-3. `apps/bff/src/server.ts` — add proxy config if the frontend also needs direct access
+Also add the provider to `providerConfig` in `apps/bff/src/providers.ts` (URL, env key, `agentSdk`): that one entry makes it work for both canvas chats and the sidebar agent.
 
 ## Git Conventions
 
@@ -211,30 +191,17 @@ Agent has its own version in `apps/agent/pyproject.toml`. Tag with `agent-v*` to
 
 ## Environment Variables
 
-### `apps/agent/.env` (required for real LLM usage)
+### BFF (`npm run dev:bff` loads `apps/agent/.env`)
 
-```
-ANTHROPIC_API_KEY=sk-...
-OPENAI_API_KEY=sk-...
-GEMINI_API_KEY=...
-AGENT_RUNTIME=gemini-flash-deep  # or: openai, anthropic, noop
-# Optional model overrides (defaults: claude-opus-5-5, gpt-6.2-sol, gemini-4-hydrogen)
-ANTHROPIC_MODEL=...
-OPENAI_MODEL=...
-GEMINI_MODEL=...
-# Optional: only set for models that accept sampling params
-# (current Claude and OpenAI reasoning models reject temperature)
-AGENT_TEMPERATURE=
-```
+All optional: keys can be set in Settings instead. The canvas chats and the sidebar agent read the same ones.
 
-### BFF (optional overrides)
-
-- `PORT` — default 4000
-- `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY`, `FIREWORKS_API_KEY` — fallbacks when no key is set in Settings (like the Anthropic/OpenAI/Gemini keys)
+- `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY`, `FIREWORKS_API_KEY` — fallbacks when no key is set in Settings
 - `DASHSCOPE_BASE_URL` — full Qwen chat completions URL, overrides the Beijing/Singapore endpoint picked by the Settings region (e.g. a workspace-specific Model Studio domain)
+- `AGENT_CUSTOM_BASE_URL` / `AGENT_CUSTOM_API_KEY` — pin the Custom provider's endpoint/key for the agent; when set, the endpoint from Settings is ignored (use on public deployments so the BFF never calls user-supplied URLs)
+- `AGENT_MAX_OUTPUT_TOKENS` — agent output limit per step, default 16000 (not sent for Custom)
+- `PORT` — default 4000
 - `FRONTEND_ORIGIN` — CORS origin, default `http://localhost:5173`
-- `LANGGRAPH_DEPLOYMENT_URL` — default `http://localhost:8133`
 
-### Frontend (optional)
+### Frontend dev server
 
-- `VITE_COPILOT_CLOUD_PUBLIC_API_KEY` — CopilotKit Cloud API key (skips local BFF)
+- `BFF_URL` — where Vite proxies `/api/llm` and `/api/agent`, default `http://localhost:4000`

@@ -1,74 +1,66 @@
-import type { CanvasState, AgentEvent } from './types';
+import type { AgentEvent, AgentRequestBody } from './types';
 
 const AGENT_API_URL = '/api/agent';
 
-export class AgentClient {
-  private abortController: AbortController | null = null;
+/** Parses `data: {json}` lines from an SSE body, calling `onEvent` for each event. */
+export async function readAgentEvents(
+  body: ReadableStream<Uint8Array>,
+  onEvent: (event: AgentEvent) => void,
+): Promise<void> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
 
-  async sendMessage(
-    message: string,
-    canvasState: CanvasState,
-    threadId: string,
-    onEvent: (event: AgentEvent) => void
-  ): Promise<void> {
-    this.abortController = new AbortController();
-
+  const flush = (line: string): void => {
+    if (!line.startsWith('data: ')) return;
     try {
-      const response = await fetch(AGENT_API_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message,
-          canvasState,
-          threadId,
-        }),
-        signal: this.abortController.signal,
-      });
-
-      if (!response.ok) {
-        throw new Error(`Agent error: ${response.statusText}`);
-      }
-
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error('No response body');
-
-      const decoder = new TextDecoder();
-      let buffer = '';
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
-
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            try {
-              const event = JSON.parse(line.slice(6));
-              onEvent(event);
-            } catch {
-              // Skip invalid JSON
-            }
-          }
-        }
-      }
-    } catch (error: unknown) {
-      if (error instanceof Error && error.name === 'AbortError') return;
-      onEvent({
-        type: 'error',
-        data: { error: error instanceof Error ? error.message : String(error) },
-      });
+      onEvent(JSON.parse(line.slice(6)) as AgentEvent);
+    } catch {
+      // Skip malformed lines
     }
-  }
+  };
 
-  abort(): void {
-    this.abortController?.abort();
-    this.abortController = null;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() ?? '';
+    lines.forEach(flush);
   }
+  buffer += decoder.decode();
+  if (buffer) flush(buffer);
 }
 
-export const agentClient = new AgentClient();
+/** Runs one agent step on the BFF. Throws with the server's message when the request is refused. */
+export async function streamAgentStep(
+  body: AgentRequestBody,
+  apiKey: string,
+  onEvent: (event: AgentEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const response = await fetch(AGENT_API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      // Same as /api/llm: the Settings key, else the BFF uses its env key
+      'x-api-key': apiKey,
+    },
+    body: JSON.stringify(body),
+    signal,
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    let message = text || response.statusText;
+    try {
+      const parsed = JSON.parse(text) as { error?: string };
+      if (parsed.error) message = parsed.error;
+    } catch {
+      // Not JSON (e.g. the BFF is not running and the dev server answered)
+    }
+    throw new Error(`${message} (HTTP ${response.status})`);
+  }
+  if (!response.body) throw new Error('Agent response had no body');
+  await readAgentEvents(response.body, onEvent);
+}
