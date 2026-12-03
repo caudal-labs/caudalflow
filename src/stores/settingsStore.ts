@@ -14,6 +14,8 @@ interface SettingsState {
   language: string;
   theme: Theme;
   selectMode: boolean;
+  /** Global system prompt applied to every chat reply, before the workspace prompt. */
+  systemPrompt: string;
   updateLLMConfig: (config: Partial<LLMConfig>) => void;
   toggleMinimap: () => void;
   toggleSystemPrompts: () => void;
@@ -24,6 +26,7 @@ interface SettingsState {
   setTheme: (theme: Theme) => void;
   setSelectMode: (selectMode: boolean) => void;
   toggleSelectMode: () => void;
+  setSystemPrompt: (prompt: string) => void;
 }
 
 function getSystemTheme(): 'light' | 'dark' {
@@ -58,6 +61,7 @@ export const useSettingsStore = create<SettingsState>()(
       language: 'en',
       theme: 'dark',
       selectMode: false,
+      systemPrompt: '',
 
       updateLLMConfig: (config) => {
         const current = get().llmConfig;
@@ -103,6 +107,8 @@ export const useSettingsStore = create<SettingsState>()(
       setSelectMode: (selectMode) => set({ selectMode }),
 
       toggleSelectMode: () => set({ selectMode: !get().selectMode }),
+
+      setSystemPrompt: (prompt) => set({ systemPrompt: prompt }),
     }),
     {
       name: 'caudalflow-settings',
@@ -114,6 +120,7 @@ export const useSettingsStore = create<SettingsState>()(
         language: state.language,
         theme: state.theme,
         selectMode: state.selectMode,
+        systemPrompt: state.systemPrompt,
       }),
       onRehydrateStorage: () => (state) => {
         // Apply theme on app load

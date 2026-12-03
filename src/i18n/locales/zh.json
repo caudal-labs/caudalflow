@@ -26,7 +26,10 @@
     "savedToLocalStorage": "设置已保存到本地存储",
     "version": "版本 v{{version}}",
     "updateAvailable": "有新版本 v{{version}}",
-    "apiKeyConfigured": "API 密钥已在服务器上配置 (apps/agent/.env)。"
+    "apiKeyConfigured": "API 密钥已在服务器上配置 (apps/agent/.env)。",
+    "systemPrompt": "全局系统提示词",
+    "systemPromptPlaceholder": "例如：始终用中文回答，保持简洁。",
+    "systemPromptDescription": "作为系统指令随每次对话回复发送，适用于所有工作区。如果设置了工作区提示词，会追加在其后。"
   },
   "help": {
     "title": "快速指南",
@@ -68,7 +71,10 @@
     "exportWorkspace": "导出工作区 (JSON)",
     "exportMarkdown": "导出为 Markdown",
     "importWorkspace": "导入工作区",
-    "github": "在 GitHub 上查看"
+    "github": "在 GitHub 上查看",
+    "systemPrompt": "工作区系统提示词",
+    "systemPromptPlaceholder": "例如：你正在帮我研究可再生能源政策。",
+    "systemPromptDescription": "仅适用于此工作区中的对话，追加在设置中的全局系统提示词之后。"
   },
   "canvas": {
     "newChat": "新建对话",
