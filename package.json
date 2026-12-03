@@ -13,7 +13,7 @@
   "scripts": {
     "dev": "vite",
     "dev:ui": "vite",
-    "dev:bff": "tsx watch --env-file=apps/agent/.env apps/bff/src/server.ts",
+    "dev:bff": "tsx watch apps/bff/src/server.ts",
     "dev:agent": "cd apps/agent && .venv/bin/langgraph dev --port 8133",
     "dev:agent:win": "cd apps/agent && .venv\\Scripts\\langgraph.exe dev --port 8133",
     "dev:agent:global": "cd apps/agent && langgraph dev --port 8133",

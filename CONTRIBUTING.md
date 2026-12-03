@@ -267,9 +267,13 @@ Add a conditional section in `src/components/ui/SettingsPanel.tsx` for your prov
 
 ### 4. Add default config
 
-Update `src/stores/settingsStore.ts` to include default endpoint/model values when switching to your provider.
+Update `src/stores/settingsStore.ts` to include default endpoint/model values when switching to your provider, and add the model list to `src/services/providers/models.ts`.
 
-That's it — four files, and your provider works with branching, merging, and all node types automatically.
+### 5. Add it to the BFF
+
+Real requests go through the BFF. Add an entry to `providerConfig` in `apps/bff/src/providers.ts` with the provider's URL, auth header, env key name and `agentSdk` (`openai-compatible` for any OpenAI-compatible API). That one entry makes the provider work for both canvas chats (`/api/llm`) and the copilot sidebar (`/api/agent`).
+
+That's it — your provider works with branching, merging, all node types and the copilot automatically. If your provider is OpenAI-compatible, step 1 is a one-liner: `createChatCompletionsProvider('yourprovider', 'Your Provider')` from `./openai`.
 
 ---
 
