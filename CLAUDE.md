@@ -137,6 +137,8 @@ Every provider implements `LLMProvider` interface (`services/providers/types.ts`
 - System prompts built in `utils/systemPrompts.ts` (root, branch, merge)
 - User system prompts (global in Settings, optional per workspace) are appended after the internal one in `services/llm.ts` `streamChat` — chat replies only, not utility calls like `generateTitle`
 - Node positioning calculated in `utils/nodeLayout.ts`
+- Global search (Ctrl/Cmd+F): `components/canvas/CanvasSearch` + `hooks/useCanvasSearch`, pure logic in `utils/canvasSearch.ts`
+- Jump to a node: `utils/focusNode.ts` (`focusNode` pans, `focusAndHighlightNode` pans + highlights). Highlights live in the transient `stores/nodeHighlightStore` (never persisted) and are applied render-only via `hooks/useHighlightedNodes`
 - Color tags and labels on nodes — palette picker with 8 colors and custom text
 - All workspace data persisted to localStorage with debounced auto-save
 

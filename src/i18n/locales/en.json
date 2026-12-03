@@ -51,7 +51,9 @@
       "mergeNodes": "Merge nodes",
       "mergeNodesDescription": "Multi-select 2+ nodes → type an action like \"Compare these\" in the popup",
       "maximizeNode": "Maximize node",
-      "maximizeNodeDescription": "Click the maximize button on a node header to fill the viewport"
+      "maximizeNodeDescription": "Click the maximize button on a node header to fill the viewport",
+      "searchCanvas": "Search conversations",
+      "searchCanvasDescription": "Press Ctrl/Cmd+F to find text across every node; Enter / Shift+Enter jump between matches"
     },
     "tips": {
       "title": "Tips",
@@ -92,6 +94,14 @@
     "help": "Help & shortcuts",
     "selectMode": "Select mode - Click to select nodes",
     "dragMode": "Drag mode - Drag to move canvas"
+  },
+  "search": {
+    "placeholder": "Search all conversations…",
+    "counter": "{{current}} of {{total}}",
+    "noResults": "No results",
+    "previous": "Previous match (Shift+Enter)",
+    "next": "Next match (Enter)",
+    "close": "Close search (Esc)"
   },
   "merge": {
     "mergeNodes": "Merge {{count}} nodes",
