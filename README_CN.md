@@ -82,6 +82,7 @@ CaudalFlow 为你提供一个无限画布，每个对话都是一个节点。选
 | **Google Gemini** | Gemini 4 Hydrogen（默认）、Gemini 4 Neon、Gemini 4 Carbon、Gemini 3.8 Flash | 支持 |
 | **DeepSeek（深度求索）** | DeepSeek V4.1 Flash（默认）、DeepSeek V4 Pro | 支持 |
 | **通义千问 Qwen（阿里云百炼）** | Qwen3.7 Plus（默认）、Qwen4 Max、Qwen3.8 Flash | 支持 |
+| **Fireworks AI** | 开源模型：DeepSeek V4.1 Flash（默认）、DeepSeek V4 Pro、Kimi K3.1 Pro、Kimi K3、Qwen4 Max、GLM-5.3 | 支持 |
 | **Custom** | 任何兼容 OpenAI 的服务（Ollama、LM Studio、OpenRouter、vLLM…） | 支持 |
 | **Mock** | 模拟响应 | 内置（用于开发） |
 
@@ -157,7 +158,7 @@ npm run dev:ui          # 仅前端
 npm run dev:bff         # BFF 服务器（端口 4000）
 ```
 
-在设置面板中配置 API Key — 无需环境变量！也可以选择把密钥放在 BFF 上（在 `apps/agent/.env` 中设置 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY`、`DEEPSEEK_API_KEY`、`DASHSCOPE_API_KEY`）。
+在设置面板中配置 API Key — 无需环境变量！也可以选择把密钥放在 BFF 上（在 `apps/agent/.env` 中设置 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY`、`DEEPSEEK_API_KEY`、`DASHSCOPE_API_KEY`、`FIREWORKS_API_KEY`）。
 
 > **你的密钥留在你的机器上。** API 密钥存储在浏览器 localStorage 中，直接发送给提供商。
 
@@ -364,6 +365,7 @@ apps/
 ### 未发布
 
 - **国产大模型** — 支持 DeepSeek（V4.1 Flash、V4 Pro）和阿里云百炼通义千问（Qwen3.7 Plus、Qwen4 Max、Qwen3.8 Flash），可选择北京 / 新加坡地域
+- **Fireworks AI** — 通过一个 Fireworks API Key 使用开源模型（DeepSeek、Kimi、通义千问、GLM）
 - **画布对话支持 Gemini** — Gemini 4 Hydrogen、Neon、Carbon 和 Gemini 3.8 Flash
 - **模型更新** — 默认模型改为 Claude Opus 5.5、GPT-6.2 Sol 和 Gemini 4 Hydrogen，设置中提供模型建议
 - **系统提示词** — 设置中的全局提示词，以及每个工作区可选的提示词

@@ -80,6 +80,13 @@ describe('settingsStore', () => {
       expect(useSettingsStore.getState().llmConfig.region).toBe('cn');
     });
 
+    it('sets Fireworks defaults when switching to fireworks provider', () => {
+      useSettingsStore.getState().updateLLMConfig({ providerId: 'fireworks' });
+      const config = useSettingsStore.getState().llmConfig;
+      expect(config.model).toBe('accounts/fireworks/models/deepseek-v4p1-flash');
+      expect(config.endpoint).toBe('https://api.fireworks.ai/inference/v1/chat/completions');
+    });
+
     it('clears model and endpoint when switching to custom', () => {
       useSettingsStore.getState().updateLLMConfig({ providerId: 'custom' });
       const config = useSettingsStore.getState().llmConfig;

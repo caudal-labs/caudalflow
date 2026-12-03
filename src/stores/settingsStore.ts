@@ -10,6 +10,7 @@ const PROVIDER_ENDPOINTS: Record<string, string> = {
   gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
   deepseek: 'https://api.deepseek.com/chat/completions',
   qwen: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+  fireworks: 'https://api.fireworks.ai/inference/v1/chat/completions',
 };
 
 /** Moves a saved config off a retired built-in default model onto the current default. */

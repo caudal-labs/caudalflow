@@ -174,4 +174,22 @@ describe('Chat Completions request body', () => {
     );
     expect(text).toBe('Answer');
   });
+
+  it('routes Fireworks through the BFF with thinking off for titles', async () => {
+    const model = 'accounts/fireworks/models/deepseek-v4p1-flash';
+    expect(buildChatCompletionsBody('fireworks', user, { ...config, model, purpose: 'utility' }).reasoning_effort)
+      .toBe('none');
+    fetchMock.mockResolvedValue(sseResponse([
+      { choices: [{ delta: { reasoning_content: '...' } }] },
+      { choices: [{ delta: { content: 'Hi' } }] },
+    ]));
+    const { FireworksProvider } = await import('../fireworks');
+    let text = '';
+    await new Promise<void>((resolve, reject) =>
+      FireworksProvider.streamChat(user, { ...config, providerId: 'fireworks', model },
+        { onToken: (t) => { text += t; }, onDone: resolve, onError: reject }, new AbortController().signal)
+    );
+    expect((fetchMock.mock.calls[0][1].headers as Record<string, string>)['x-llm-provider']).toBe('fireworks');
+    expect(text).toBe('Hi');
+  });
 });

@@ -60,6 +60,17 @@ export const MODEL_CATALOG: Record<string, ProviderModels> = {
       { id: 'qwen3.8-flash', label: 'Qwen3.8 Flash' },
     ],
   },
+  fireworks: {
+    defaultModel: 'accounts/fireworks/models/deepseek-v4p1-flash',
+    models: [
+      { id: 'accounts/fireworks/models/deepseek-v4p1-flash', label: 'DeepSeek V4.1 Flash' },
+      { id: 'accounts/fireworks/models/deepseek-v4-pro', label: 'DeepSeek V4 Pro' },
+      { id: 'accounts/fireworks/models/kimi-k3p1-pro', label: 'Kimi K3.1 Pro' },
+      { id: 'accounts/fireworks/models/kimi-k3', label: 'Kimi K3' },
+      { id: 'accounts/fireworks/models/qwen4-max', label: 'Qwen4 Max' },
+      { id: 'accounts/fireworks/models/glm-5p3', label: 'GLM-5.3' },
+    ],
+  },
 };
 
 /** Alibaba Cloud Model Studio regions; API keys only work in the region they were created in. */
@@ -129,6 +140,9 @@ export function utilityParams(providerId: string, model: string): Record<string,
       return { reasoning_effort: 'none' };
     case 'qwen':
       return /^qwen[34]/.test(model) ? { enable_thinking: false } : {};
+    case 'fireworks':
+      // Models whose Fireworks docs list 'none' as "thinking off"
+      return /\/(deepseek-v4p1|kimi-k3|qwen3p8)/.test(model) ? { reasoning_effort: 'none' } : {};
     default:
       return {};
   }

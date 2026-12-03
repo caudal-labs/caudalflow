@@ -70,6 +70,11 @@ const providerConfig: Record<string, ProviderProxyConfig> = {
     authHeader: (key) => ({ Authorization: `Bearer ${key}` }),
     envKey: 'DASHSCOPE_API_KEY',
   },
+  fireworks: {
+    url: 'https://api.fireworks.ai/inference/v1/chat/completions',
+    authHeader: (key) => ({ Authorization: `Bearer ${key}` }),
+    envKey: 'FIREWORKS_API_KEY',
+  },
 };
 
 // LLM proxy endpoint (for direct node chat)
