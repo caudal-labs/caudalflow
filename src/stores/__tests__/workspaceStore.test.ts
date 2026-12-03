@@ -124,4 +124,20 @@ describe('workspaceStore', () => {
       expect(active).toBeUndefined();
     });
   });
+
+  describe('setWorkspaceSystemPrompt', () => {
+    it('sets the prompt on the target workspace only', () => {
+      const a = useWorkspaceStore.getState().createWorkspace('A');
+      const b = useWorkspaceStore.getState().createWorkspace('B');
+      useWorkspaceStore.getState().setWorkspaceSystemPrompt(a, 'Focus on physics.');
+      const workspaces = useWorkspaceStore.getState().workspaces;
+      expect(workspaces.find((w) => w.id === a)?.systemPrompt).toBe('Focus on physics.');
+      expect(workspaces.find((w) => w.id === b)?.systemPrompt).toBeUndefined();
+    });
+
+    it('new workspaces have no system prompt', () => {
+      useWorkspaceStore.getState().createWorkspace('Fresh');
+      expect(useWorkspaceStore.getState().workspaces[0].systemPrompt).toBeUndefined();
+    });
+  });
 });

@@ -17,6 +17,8 @@ export function SettingsPanel() {
   const setLanguage = useSettingsStore((s) => s.setLanguage);
   const theme = useSettingsStore((s) => s.theme);
   const setTheme = useSettingsStore((s) => s.setTheme);
+  const systemPrompt = useSettingsStore((s) => s.systemPrompt);
+  const setSystemPrompt = useSettingsStore((s) => s.setSystemPrompt);
   const providers = listProviders();
   const [showApiKey, setShowApiKey] = useState(false);
   const [loadingModels, setLoadingModels] = useState(false);
@@ -276,6 +278,21 @@ export function SettingsPanel() {
             </p>
           </div>
         )}
+
+        {/* Global System Prompt */}
+        <div className="border-t border-border pt-4">
+          <label className={labelClass}>{t('settings.systemPrompt')}</label>
+          <textarea
+            value={systemPrompt}
+            onChange={(e) => setSystemPrompt(e.target.value)}
+            rows={5}
+            className={`${inputClass} resize-y`}
+            placeholder={t('settings.systemPromptPlaceholder')}
+          />
+          <p className="text-[10px] text-text-muted mt-1">
+            {t('settings.systemPromptDescription')}
+          </p>
+        </div>
 
         {/* Display Settings */}
         <div className="border-t border-border pt-4">

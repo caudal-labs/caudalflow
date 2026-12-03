@@ -6,6 +6,7 @@ import { useFlowStore } from '../../stores/flowStore';
 import { useChatStore } from '../../stores/chatStore';
 import { exportWorkspace, importWorkspace } from '../../hooks/usePersistence';
 import { exportMarkdown } from '../../utils/markdownExport';
+import { WorkspacePromptEditor } from './WorkspacePromptEditor';
 
 export function WorkspaceSelector() {
   const { t } = useTranslation();
@@ -215,6 +216,8 @@ export function WorkspaceSelector() {
           </div>
         )}
       </div>
+
+      {!editing && <WorkspacePromptEditor />}
 
       {/* Spacer */}
       <div className="flex-1" />

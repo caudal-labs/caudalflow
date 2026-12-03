@@ -130,12 +130,14 @@ export function importWorkspace(file: File) {
       const parsed = JSON.parse(reader.result as string);
 
       let name: string;
+      let systemPrompt: string | undefined;
       let data: WorkspaceData;
 
       // Support both new versioned format and legacy format
       if (parsed.type === 'caudalflow-workspace' && parsed.version === 1) {
         const wsFile = parsed as WorkspaceFile;
         name = wsFile.metadata.name;
+        systemPrompt = wsFile.metadata.systemPrompt;
         data = wsFile.data;
       } else if (parsed.nodes) {
         // Legacy format: plain {nodes, edges, conversations}
@@ -158,6 +160,7 @@ export function importWorkspace(file: File) {
       if (currentId) saveToStorage(currentId);
 
       const newId = wsStore.createWorkspace(name);
+      if (systemPrompt) wsStore.setWorkspaceSystemPrompt(newId, systemPrompt);
 
       // Save the imported data to the new workspace's storage
       const importedData: WorkspaceData = {

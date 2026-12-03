@@ -8,6 +8,7 @@ interface WorkspaceState {
   createWorkspace: (name?: string) => string;
   switchWorkspace: (id: string) => void;
   renameWorkspace: (id: string, name: string) => void;
+  setWorkspaceSystemPrompt: (id: string, prompt: string) => void;
   deleteWorkspace: (id: string) => void;
   getActiveWorkspace: () => WorkspaceMetadata | undefined;
 }
@@ -44,6 +45,14 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         set({
           workspaces: get().workspaces.map((w) =>
             w.id === id ? { ...w, name, updatedAt: Date.now() } : w
+          ),
+        });
+      },
+
+      setWorkspaceSystemPrompt: (id: string, prompt: string) => {
+        set({
+          workspaces: get().workspaces.map((w) =>
+            w.id === id ? { ...w, systemPrompt: prompt, updatedAt: Date.now() } : w
           ),
         });
       },
