@@ -1,9 +1,9 @@
 import type { ChatNode, TopicEdge } from '../types/flow';
 
-const NODE_WIDTH = 400;
+export const NODE_WIDTH = 400;
 const HORIZONTAL_GAP = 100;
 const VERTICAL_GAP = 40;
-const NODE_HEIGHT = 500;
+export const NODE_HEIGHT = 500;
 const COMPONENT_GAP = 200;
 
 export function calculateMergePosition(
