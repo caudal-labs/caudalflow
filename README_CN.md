@@ -220,7 +220,7 @@ apps/
 
 ## 最新变化
 
-下一个版本新增 DeepSeek、通义千问、Fireworks AI 和 Gemini；支持所有提供商的副驾驶；全局搜索、书签、网格吸附和对齐参考线；系统提示词；消息操作按钮；以及最新的 Claude、GPT 和 Gemini 模型。完整历史见 [CHANGELOG](CHANGELOG.md)。
+**2.1 版本**新增 DeepSeek、通义千问、Fireworks AI 和 Gemini；支持所有提供商的副驾驶；全局搜索、书签、网格吸附和对齐参考线；系统提示词；消息操作按钮；以及最新的 Claude、GPT 和 Gemini 模型。完整历史见 [CHANGELOG](CHANGELOG.md)。
 
 ## 贡献
 
