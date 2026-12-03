@@ -80,8 +80,12 @@ Plug in your preferred AI backend:
 | **Anthropic** | Claude Opus 5.5 (default), Sonnet 5.5, Haiku 5.5, Fable 5.2 | Supported |
 | **OpenAI** | GPT-6.2 Sol (default), GPT-6.2 Astra, GPT-6.1 Terra, GPT-6 Luna | Supported |
 | **Google Gemini** | Gemini 4 Hydrogen (default), Gemini 4 Neon, Gemini 4 Carbon, Gemini 3.8 Flash | Supported |
+| **DeepSeek** | DeepSeek V4.1 Flash (default), DeepSeek V4 Pro | Supported |
+| **Qwen (Alibaba Cloud)** | Qwen3.7 Plus (default), Qwen4 Max, Qwen3.8 Flash | Supported |
 | **Custom** | Any OpenAI-compatible server (Ollama, LM Studio, OpenRouter, vLLM…) | Supported |
 | **Mock** | Simulated responses | Built-in (for development) |
+
+**DeepSeek and Qwen work from mainland China.** For Qwen, choose the region in Settings — China (Beijing) or International (Singapore) — to match where your Alibaba Cloud Model Studio API key was created; keys only work in their own region. To use a workspace-specific Model Studio endpoint, set `DASHSCOPE_BASE_URL` on the BFF.
 
 Adding a new provider is four files and zero changes to the rest of the app — see the [Contributing Guide](CONTRIBUTING.md).
 
@@ -153,7 +157,7 @@ npm run dev:ui          # Frontend only
 npm run dev:bff         # BFF server (port 4000)
 ```
 
-Configure API key in Settings panel — no environment variables needed!
+Configure API key in Settings panel — no environment variables needed! Optionally, the BFF can hold the keys instead (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY` in `apps/agent/.env`).
 
 > **Your keys stay on your machine.** API keys are stored in browser localStorage and sent directly to the provider.
 
@@ -356,6 +360,16 @@ See the [step-by-step guide in CONTRIBUTING.md](CONTRIBUTING.md#adding-a-new-llm
 ---
 
 ## Changelog
+
+### Unreleased
+
+- **Chinese models** — DeepSeek (V4.1 Flash, V4 Pro) and Qwen on Alibaba Cloud Model Studio (Qwen3.7 Plus, Qwen4 Max, Qwen3.8 Flash), with a Beijing / Singapore region setting
+- **Gemini for canvas chats** — Gemini 4 Hydrogen, Neon, Carbon and Gemini 3.8 Flash
+- **Updated models** — defaults are now Claude Opus 5.5, GPT-6.2 Sol and Gemini 4 Hydrogen, with model suggestions in Settings
+- **System prompts** — a global prompt in Settings plus an optional prompt per workspace
+- **Message actions** — buttons below each reply, including "Branch from this message"
+- **Version display** — app version in Settings, with a notice when an update is available
+- **Fixes** — Claude chats on current models, auto-titles on reasoning models and in Chinese, the GitHub link, and all npm security advisories
 
 ### v2.1.0 (Latest)
 

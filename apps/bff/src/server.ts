@@ -12,7 +12,7 @@ app.use(
   '*',
   cors({
     origin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173',
-    allowHeaders: ['Content-Type', 'Authorization', 'x-llm-provider', 'x-api-key', 'anthropic-beta'],
+    allowHeaders: ['Content-Type', 'Authorization', 'x-llm-provider', 'x-api-key', 'x-llm-region', 'anthropic-beta'],
     allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
   }),
 );
@@ -24,6 +24,16 @@ interface ProviderProxyConfig {
   envKey: string;
   /** Request headers passed through to the provider unchanged when present. */
   forwardHeaders?: string[];
+  /** Per-region URLs, picked by the `x-llm-region` request header (only these hosts are allowed). */
+  regionUrls?: Record<string, string>;
+  /** Env var holding a full chat completions URL that overrides `url` / `regionUrls`. */
+  urlEnv?: string;
+}
+
+function resolveProviderUrl(cfg: ProviderProxyConfig, region: string | undefined): string {
+  const override = cfg.urlEnv ? process.env[cfg.urlEnv] : undefined;
+  if (override) return override;
+  return (region && cfg.regionUrls?.[region]) || cfg.url;
 }
 
 const providerConfig: Record<string, ProviderProxyConfig> = {
@@ -43,6 +53,22 @@ const providerConfig: Record<string, ProviderProxyConfig> = {
     url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
     authHeader: (key) => ({ Authorization: `Bearer ${key}` }),
     envKey: 'GEMINI_API_KEY',
+  },
+  deepseek: {
+    url: 'https://api.deepseek.com/chat/completions',
+    authHeader: (key) => ({ Authorization: `Bearer ${key}` }),
+    envKey: 'DEEPSEEK_API_KEY',
+  },
+  qwen: {
+    // Alibaba Cloud Model Studio (DashScope) OpenAI-compatible mode; keys are regional
+    url: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+    regionUrls: {
+      cn: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+      intl: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',
+    },
+    urlEnv: 'DASHSCOPE_BASE_URL',
+    authHeader: (key) => ({ Authorization: `Bearer ${key}` }),
+    envKey: 'DASHSCOPE_API_KEY',
   },
 };
 
@@ -68,7 +94,7 @@ app.post('/api/llm', async (c) => {
     if (value) forwarded[name] = value;
   }
 
-  const upstream = await fetch(cfg.url, {
+  const upstream = await fetch(resolveProviderUrl(cfg, c.req.header('x-llm-region')), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

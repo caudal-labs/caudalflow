@@ -70,7 +70,7 @@ src/                             # Frontend React app
 ├── stores/                      # flowStore, chatStore, settingsStore, workspaceStore
 ├── services/
 │   ├── llm.ts                   # Streaming orchestrator
-│   └── providers/               # LLM providers: mock, openai, anthropic, gemini, custom; models.ts = model catalog + per-model params
+│   └── providers/               # LLM providers: mock, openai, anthropic, gemini, deepseek, qwen, custom; models.ts = model catalog + per-model params
 ├── types/                       # chat.ts, flow.ts, workspace.ts
 └── utils/                       # systemPrompts.ts, nodeLayout.ts, image.ts
 
@@ -93,7 +93,7 @@ apps/
 ```
 Browser (React)  ──►  BFF (Hono :4000)  ──►  LangGraph Agent (:8133)
        │                    │
-       │                    └──► LLM APIs (Anthropic/OpenAI/Gemini — proxied)
+       │                    └──► LLM APIs (Anthropic/OpenAI/Gemini/DeepSeek/Qwen — proxied)
        │
        └──► CopilotKit sidebar ◄──► Agent via BFF /api/copilotkit
 ```
@@ -228,6 +228,8 @@ AGENT_TEMPERATURE=
 ### BFF (optional overrides)
 
 - `PORT` — default 4000
+- `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY` — fallbacks when no key is set in Settings (like the Anthropic/OpenAI/Gemini keys)
+- `DASHSCOPE_BASE_URL` — full Qwen chat completions URL, overrides the Beijing/Singapore endpoint picked by the Settings region (e.g. a workspace-specific Model Studio domain)
 - `FRONTEND_ORIGIN` — CORS origin, default `http://localhost:5173`
 - `LANGGRAPH_DEPLOYMENT_URL` — default `http://localhost:8133`
 

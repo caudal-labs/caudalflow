@@ -5,12 +5,13 @@ import {
   getDefaultModel,
   getModelOptions,
   supportsTemperature,
-  utilityReasoningEffort,
+  tokenLimitField,
+  utilityParams,
 } from '../models';
 
 describe('model catalog', () => {
   it('has a default model that is in each provider list', () => {
-    for (const provider of ['anthropic', 'openai', 'gemini']) {
+    for (const provider of ['anthropic', 'openai', 'gemini', 'deepseek', 'qwen']) {
       const ids = getModelOptions(provider).map((m) => m.id);
       expect(ids).toContain(getDefaultModel(provider));
     }
@@ -57,14 +58,25 @@ describe('Anthropic capabilities', () => {
   });
 });
 
-describe('utilityReasoningEffort', () => {
-  it('asks for low effort where the model takes reasoning_effort', () => {
-    expect(utilityReasoningEffort('gemini', 'gemini-4-hydrogen')).toBe('low');
-    expect(utilityReasoningEffort('openai', 'gpt-6.2-sol')).toBe('low');
+describe('utilityParams', () => {
+  it('keeps reasoning short or off for each provider', () => {
+    expect(utilityParams('gemini', 'gemini-4-hydrogen')).toEqual({ reasoning_effort: 'low' });
+    expect(utilityParams('openai', 'gpt-6.2-sol')).toEqual({ reasoning_effort: 'low' });
+    expect(utilityParams('deepseek', 'deepseek-flash')).toEqual({ reasoning_effort: 'none' });
+    expect(utilityParams('qwen', 'qwen3.7-plus')).toEqual({ enable_thinking: false });
   });
 
   it('sends nothing for non-reasoning or unknown models', () => {
-    expect(utilityReasoningEffort('openai', 'gpt-4o')).toBeUndefined();
-    expect(utilityReasoningEffort('custom', 'llama3')).toBeUndefined();
+    expect(utilityParams('openai', 'gpt-4o')).toEqual({});
+    expect(utilityParams('qwen', 'qwen-max')).toEqual({});
+    expect(utilityParams('custom', 'llama3')).toEqual({});
+  });
+});
+
+describe('tokenLimitField', () => {
+  it('uses max_tokens for DeepSeek and max_completion_tokens elsewhere', () => {
+    expect(tokenLimitField('deepseek')).toBe('max_tokens');
+    expect(tokenLimitField('qwen')).toBe('max_completion_tokens');
+    expect(tokenLimitField('openai')).toBe('max_completion_tokens');
   });
 });

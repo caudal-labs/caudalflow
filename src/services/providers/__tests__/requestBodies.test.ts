@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { AnthropicProvider, buildAnthropicBody } from '../anthropic';
 import { buildChatCompletionsBody } from '../openai';
 import { GeminiProvider } from '../gemini';
+import { QwenProvider } from '../qwen';
 import type { ChatMessage, LLMConfig } from '../../../types/chat';
 
 const config: LLMConfig = {
@@ -134,5 +135,43 @@ describe('Chat Completions request body', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('/api/llm');
     expect((fetchMock.mock.calls[0][1].headers as Record<string, string>)['x-llm-provider']).toBe('gemini');
     expect(text).toBe('Hi');
+  });
+
+  it('uses max_tokens and no reasoning for DeepSeek utility calls', () => {
+    const body = buildChatCompletionsBody('deepseek', user, { ...config, model: 'deepseek-flash', purpose: 'utility' });
+    expect(body.max_tokens).toBe(2048);
+    expect(body).not.toHaveProperty('max_completion_tokens');
+    expect(body.reasoning_effort).toBe('none');
+  });
+
+  it('turns Qwen thinking off for utility calls only', () => {
+    expect(buildChatCompletionsBody('qwen', user, { ...config, model: 'qwen3.7-plus', purpose: 'utility' }).enable_thinking)
+      .toBe(false);
+    expect(buildChatCompletionsBody('qwen', user, { ...config, model: 'qwen3.7-plus' }))
+      .not.toHaveProperty('enable_thinking');
+  });
+
+  it('sends the Qwen region to the BFF', async () => {
+    fetchMock.mockResolvedValue(sseResponse([{ choices: [{ delta: { content: 'Hi' } }] }]));
+    await new Promise<void>((resolve, reject) =>
+      QwenProvider.streamChat(user, { ...config, providerId: 'qwen', model: 'qwen3.7-plus', region: 'intl' },
+        { onToken: () => {}, onDone: resolve, onError: reject }, new AbortController().signal)
+    );
+    const headers = fetchMock.mock.calls[0][1].headers as Record<string, string>;
+    expect(headers['x-llm-provider']).toBe('qwen');
+    expect(headers['x-llm-region']).toBe('intl');
+  });
+
+  it('ignores reasoning_content and streams only the answer', async () => {
+    fetchMock.mockResolvedValue(sseResponse([
+      { choices: [{ delta: { reasoning_content: 'thinking...' } }] },
+      { choices: [{ delta: { content: 'Answer' } }] },
+    ]));
+    let text = '';
+    await new Promise<void>((resolve, reject) =>
+      QwenProvider.streamChat(user, { ...config, providerId: 'qwen', model: 'qwen3.7-plus' },
+        { onToken: (t) => { text += t; }, onDone: resolve, onError: reject }, new AbortController().signal)
+    );
+    expect(text).toBe('Answer');
   });
 });
