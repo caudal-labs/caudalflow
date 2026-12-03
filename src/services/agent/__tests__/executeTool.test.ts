@@ -10,7 +10,7 @@ beforeEach(() => {
 });
 
 function createdId(output: string): string {
-  return output.split(' ').at(-1) ?? '';
+  return /^created (?:merge node|node|branch) (\S+)/.exec(output)?.[1] ?? '';
 }
 
 describe('executeAgentTool', () => {
@@ -31,6 +31,29 @@ describe('executeAgentTool', () => {
     expect(merge.ok).toBe(true);
     expect(useFlowStore.getState().nodes).toHaveLength(4);
     expect(useFlowStore.getState().edges).toHaveLength(4);
+  });
+
+  it('asks the model to seed an empty node it renamed, created or branched from', () => {
+    const starter = createdId(executeAgentTool('createChatNode', { topic: 'New Chat' }).output);
+
+    const renamed = executeAgentTool('updateChatNode', { nodeId: starter, topic: 'Why did Rome fall?' });
+    expect(renamed.ok).toBe(true);
+    expect(renamed.output).toContain(`node ${starter} has no messages yet`);
+    expect(renamed.output).toContain('appendNodeMessage');
+
+    const branched = executeAgentTool('createBranchFromNode', { parentNodeId: starter, topic: 'Economy', assistantMessage: 'Debasement.' });
+    expect(branched.output).toContain(`node ${starter} has no messages yet`);
+
+    executeAgentTool('appendNodeMessage', { nodeId: starter, role: 'user', content: 'Why did Rome fall?' });
+    executeAgentTool('appendNodeMessage', { nodeId: starter, role: 'assistant', content: 'Many causes.' });
+    const again = executeAgentTool('createBranchFromNode', { parentNodeId: starter, topic: 'Military', assistantMessage: 'Overstretch.' });
+    expect(again.output).not.toContain('no messages yet');
+    expect(executeAgentTool('updateChatNode', { nodeId: starter, color: '#22c55e' }).output).not.toContain('no messages yet');
+  });
+
+  it('does not nag about nodes created with content', () => {
+    expect(executeAgentTool('createChatNode', { topic: 'Rome', initialAssistantMessage: 'Many causes.' }).output)
+      .not.toContain('no messages yet');
   });
 
   it('rejects unknown tools and invalid arguments without touching the canvas', () => {

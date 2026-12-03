@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Sidebar agent leaving the root chat empty when it reused the starter "New Chat" node: the prompt now requires seeding it, and tool results tell the model when a node it renamed, created or branched from has no messages
 - Anthropic chats failing with a 400 on current Claude models because `temperature` was always sent (#40)
 - Automatic titles not generated on reasoning models (the 20-token limit was spent on reasoning) (#40)
 - Automatic titles not generated when the interface language is not English (#26)
