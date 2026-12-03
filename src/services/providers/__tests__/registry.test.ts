@@ -42,6 +42,7 @@ describe('provider registry', () => {
       expect(ids).toContain('gemini');
       expect(ids).toContain('deepseek');
       expect(ids).toContain('qwen');
+      expect(ids).toContain('fireworks');
     });
 
     it('every provider has id, name, and streamChat', () => {

@@ -82,6 +82,7 @@ Plug in your preferred AI backend:
 | **Google Gemini** | Gemini 4 Hydrogen (default), Gemini 4 Neon, Gemini 4 Carbon, Gemini 3.8 Flash | Supported |
 | **DeepSeek** | DeepSeek V4.1 Flash (default), DeepSeek V4 Pro | Supported |
 | **Qwen (Alibaba Cloud)** | Qwen3.7 Plus (default), Qwen4 Max, Qwen3.8 Flash | Supported |
+| **Fireworks AI** | Open models: DeepSeek V4.1 Flash (default), DeepSeek V4 Pro, Kimi K3.1 Pro, Kimi K3, Qwen4 Max, GLM-5.3 | Supported |
 | **Custom** | Any OpenAI-compatible server (Ollama, LM Studio, OpenRouter, vLLM…) | Supported |
 | **Mock** | Simulated responses | Built-in (for development) |
 
@@ -157,7 +158,7 @@ npm run dev:ui          # Frontend only
 npm run dev:bff         # BFF server (port 4000)
 ```
 
-Configure API key in Settings panel — no environment variables needed! Optionally, the BFF can hold the keys instead (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY` in `apps/agent/.env`).
+Configure API key in Settings panel — no environment variables needed! Optionally, the BFF can hold the keys instead (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY`, `FIREWORKS_API_KEY` in `apps/agent/.env`).
 
 > **Your keys stay on your machine.** API keys are stored in browser localStorage and sent directly to the provider.
 
@@ -364,6 +365,7 @@ See the [step-by-step guide in CONTRIBUTING.md](CONTRIBUTING.md#adding-a-new-llm
 ### Unreleased
 
 - **Chinese models** — DeepSeek (V4.1 Flash, V4 Pro) and Qwen on Alibaba Cloud Model Studio (Qwen3.7 Plus, Qwen4 Max, Qwen3.8 Flash), with a Beijing / Singapore region setting
+- **Fireworks AI** — open models (DeepSeek, Kimi, Qwen, GLM) through one Fireworks API key
 - **Gemini for canvas chats** — Gemini 4 Hydrogen, Neon, Carbon and Gemini 3.8 Flash
 - **Updated models** — defaults are now Claude Opus 5.5, GPT-6.2 Sol and Gemini 4 Hydrogen, with model suggestions in Settings
 - **System prompts** — a global prompt in Settings plus an optional prompt per workspace

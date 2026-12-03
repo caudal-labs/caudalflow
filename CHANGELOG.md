@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **DeepSeek provider** — DeepSeek V4.1 Flash (default) and V4 Pro through DeepSeek's OpenAI-compatible API
 - **Qwen provider (Alibaba Cloud Model Studio)** — Qwen3.7 Plus (default), Qwen4 Max and Qwen3.8 Flash, with a China (Beijing) / International (Singapore) region setting; `DASHSCOPE_BASE_URL` overrides the endpoint for workspace-specific domains
+- **Fireworks AI provider** — open models through one API key: DeepSeek V4.1 Flash (default), DeepSeek V4 Pro, Kimi K3.1 Pro, Kimi K3, Qwen4 Max and GLM-5.3
 - **Google Gemini for canvas chats** (#11) — Gemini 4 Hydrogen (default), Neon, Carbon and Gemini 3.8 Flash through the Gemini API's OpenAI-compatible endpoint
 - Model suggestions per provider in Settings (the model field stays free text)
 - Global and per-workspace system prompts, applied to chat replies (#30)

@@ -11,7 +11,7 @@ import {
 
 describe('model catalog', () => {
   it('has a default model that is in each provider list', () => {
-    for (const provider of ['anthropic', 'openai', 'gemini', 'deepseek', 'qwen']) {
+    for (const provider of ['anthropic', 'openai', 'gemini', 'deepseek', 'qwen', 'fireworks']) {
       const ids = getModelOptions(provider).map((m) => m.id);
       expect(ids).toContain(getDefaultModel(provider));
     }
@@ -64,12 +64,17 @@ describe('utilityParams', () => {
     expect(utilityParams('openai', 'gpt-6.2-sol')).toEqual({ reasoning_effort: 'low' });
     expect(utilityParams('deepseek', 'deepseek-flash')).toEqual({ reasoning_effort: 'none' });
     expect(utilityParams('qwen', 'qwen3.7-plus')).toEqual({ enable_thinking: false });
+    expect(utilityParams('fireworks', 'accounts/fireworks/models/deepseek-v4p1-flash'))
+      .toEqual({ reasoning_effort: 'none' });
+    expect(utilityParams('fireworks', 'accounts/fireworks/models/kimi-k3p1-pro'))
+      .toEqual({ reasoning_effort: 'none' });
   });
 
   it('sends nothing for non-reasoning or unknown models', () => {
     expect(utilityParams('openai', 'gpt-4o')).toEqual({});
     expect(utilityParams('qwen', 'qwen-max')).toEqual({});
     expect(utilityParams('custom', 'llama3')).toEqual({});
+    expect(utilityParams('fireworks', 'accounts/fireworks/models/glm-5p3')).toEqual({});
   });
 });
 

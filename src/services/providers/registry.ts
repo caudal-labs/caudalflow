@@ -5,6 +5,7 @@ import { AnthropicProvider } from './anthropic';
 import { GeminiProvider } from './gemini';
 import { DeepSeekProvider } from './deepseek';
 import { QwenProvider } from './qwen';
+import { FireworksProvider } from './fireworks';
 import { CustomProvider } from './custom';
 
 const providers = new Map<string, LLMProvider>();
@@ -19,6 +20,7 @@ register(AnthropicProvider);
 register(GeminiProvider);
 register(DeepSeekProvider);
 register(QwenProvider);
+register(FireworksProvider);
 register(CustomProvider);
 
 export function getProvider(id: string): LLMProvider | undefined {
