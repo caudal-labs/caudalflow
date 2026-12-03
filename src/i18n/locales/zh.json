@@ -30,7 +30,7 @@
     "savedToLocalStorage": "设置已保存到本地存储",
     "version": "版本 v{{version}}",
     "updateAvailable": "有新版本 v{{version}}",
-    "apiKeyConfigured": "API 密钥已在服务器上配置 (apps/agent/.env)。",
+    "apiKeyConfigured": "API 密钥已在服务器上配置 (apps/bff/.env)。",
     "systemPrompt": "全局系统提示词",
     "systemPromptPlaceholder": "例如：始终用中文回答，保持简洁。",
     "systemPromptDescription": "作为系统指令随每次对话回复发送，适用于所有工作区。如果设置了工作区提示词，会追加在其后。"

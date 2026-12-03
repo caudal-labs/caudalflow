@@ -37,9 +37,8 @@ Thumbs.db
 # Test / coverage
 coverage
 
-# Python / local agent runtime
+# Leftovers from the removed Python agent
 .venv/
 __pycache__/
-*.pyc
-.langgraph_api/
+
 .vercel

@@ -116,6 +116,8 @@ npm run dev:bff        # BFF on http://localhost:4000
 npm run dev:ui         # Frontend on http://localhost:5173
 ```
 
+Or start both in one terminal with `npm run dev:copilot`.
+
 Then open **Settings**, pick a provider and paste your API key. That's all — no config files needed.
 
 Prefer keeping keys on the server? Copy `apps/bff/.env.example` to `apps/bff/.env` and fill in the keys you use (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY`, `FIREWORKS_API_KEY`). A key set in Settings wins over the server's.
@@ -208,7 +210,6 @@ src/
 
 apps/
 ├── bff/               # Hono BFF: /api/llm proxy + /api/agent copilot
-├── agent/             # Legacy Python LangGraph agent (not used by the app)
 └── mcp/               # Reserved for MCP integration
 ```
 

@@ -1,7 +1,0 @@
-{
-  "dependencies": ["."],
-  "graphs": {
-    "default": "./main.py:graph"
-  },
-  "env": ".env"
-}

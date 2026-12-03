@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- The unused Python LangGraph agent (`apps/agent`, published as `caudalflow-agent` on PyPI), its npm scripts (`dev:agent*`, `install:agent*`), CI jobs and PyPI release job. The copilot runs in the BFF since 2.1.0. `npm run dev:copilot` now starts the frontend and the BFF together
+
 ## [2.1.0] - 2026-12-03
 
 ### Added

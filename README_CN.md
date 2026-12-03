@@ -116,6 +116,8 @@ npm run dev:bff        # BFF：http://localhost:4000
 npm run dev:ui         # 前端：http://localhost:5173
 ```
 
+也可以用 `npm run dev:copilot` 在一个终端中同时启动两者。
+
 然后打开 **设置**，选择提供商并粘贴你的 API Key 即可 — 不需要任何配置文件。
 
 更希望把 Key 放在服务端？将 `apps/bff/.env.example` 复制为 `apps/bff/.env`，填入你要用的 Key（`ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY`、`DEEPSEEK_API_KEY`、`DASHSCOPE_API_KEY`、`FIREWORKS_API_KEY`）。设置中填写的 Key 优先于服务端的 Key。
@@ -208,7 +210,6 @@ src/
 
 apps/
 ├── bff/               # Hono BFF：/api/llm 代理 + /api/agent 副驾驶
-├── agent/             # 旧版 Python LangGraph agent（应用已不再使用）
 └── mcp/               # 预留给 MCP 集成
 ```
 
