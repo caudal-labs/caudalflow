@@ -243,7 +243,7 @@ export function WorkspaceSelector() {
           <Upload size={15} />
         </button>
         <a
-          href="https://github.com/yancongya/caudalflow"
+          href="https://github.com/caudal-labs/caudalflow"
           target="_blank"
           rel="noopener noreferrer"
           className="p-1.5 text-text-muted hover:text-text-primary transition-colors"
