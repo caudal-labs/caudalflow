@@ -5,6 +5,7 @@ import { streamChat, generateTitle } from '../services/llm';
 import { getRootSystemPrompt, getBranchSystemPrompt, getMergeSystemPrompt } from '../utils/systemPrompts';
 import type { ChatMessage } from '../types/chat';
 import { validateImage, fileToBase64 } from '../utils/image';
+import { isDefaultTopic } from '../utils/defaultTopic';
 
 export function useNodeCopilotChat(
   nodeId: string,
@@ -84,7 +85,7 @@ export function useNodeCopilotChat(
             useChatStore.getState().setStreaming(nodeId, false);
             // Auto-generate title for default-named nodes after first exchange
             const currentNode = useFlowStore.getState().nodes.find((n) => n.id === nodeId);
-            if (currentNode?.data.topic === 'New Chat') {
+            if (isDefaultTopic(currentNode?.data.topic)) {
               const msgs = useChatStore.getState().getMessages(nodeId);
               const userMsg = msgs.find((m) => m.role === 'user');
               const assistantMsg = msgs.find((m) => m.role === 'assistant' && m.content);
