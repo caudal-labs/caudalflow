@@ -169,25 +169,38 @@
     "noData": "No chart data provided."
   },
   "copilot": {
-    "nodesAvailable": "{{count}} canvas nodes are available to Copilot",
     "chat": {
       "title": "CaudalFlow Assistant",
-      "modalHeaderTitle": "CaudalFlow Assistant",
-      "welcomeMessageText": "How can I help you today?",
+      "welcomeMessageText": "Ask me to build on your canvas: create chats, branch them, merge them.",
       "chatInputPlaceholder": "Type a message...",
       "chatDisclaimerText": "AI can make mistakes. Please verify important information.",
       "chatToggleOpenLabel": "Open chat",
       "chatToggleCloseLabel": "Close chat",
-      "assistantMessageToolbarCopyMessageLabel": "Copy",
-      "assistantMessageToolbarThumbsUpLabel": "Thumbs up",
-      "assistantMessageToolbarThumbsDownLabel": "Thumbs down",
-      "assistantMessageToolbarReadAloudLabel": "Read aloud",
-      "assistantMessageToolbarRegenerateLabel": "Regenerate",
-      "userMessageToolbarCopyMessageLabel": "Copy",
-      "userMessageToolbarEditMessageLabel": "Edit",
-      "connecting": "Connecting...",
-      "demoMode": "Demo Mode",
-      "runtimeNotAvailable": "CopilotKit runtime not available. Running in demo mode."
+      "newConversation": "New conversation",
+      "send": "Send",
+      "stop": "Stop",
+      "noProvider": "No LLM provider selected",
+      "mockProvider": "The assistant needs a real LLM provider. Open Settings and pick one (Anthropic, OpenAI, Gemini, DeepSeek, Qwen, Fireworks or Custom) — it uses the same provider, model and API key as your canvas chats.",
+      "errorPrefix": "Error:",
+      "stepLimit": "(Stopped after the maximum number of steps. Ask me to continue if there is more to do.)",
+      "nodePreview": "Node preview",
+      "noAssistantReply": "No assistant reply yet.",
+      "mergePlan": "Merge plan",
+      "focus": "Focus"
+    },
+    "tools": {
+      "createChatNode": "Created chat",
+      "createBranchFromNode": "Created branch",
+      "mergeChatNodes": "Merged",
+      "appendNodeMessage": "Added message",
+      "deleteChatNode": "Deleted node",
+      "updateChatNode": "Updated node",
+      "focusChatNode": "Focused node",
+      "highlightWorkspaceFinding": "Highlighted finding",
+      "renderNodePreview": "Node preview",
+      "renderMergePlan": "Merge plan",
+      "renderBranchProposal": "Branch proposal",
+      "renderChart": "Chart"
     }
   },
   "common": {

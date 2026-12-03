@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Sidebar agent supports every chat provider** — Anthropic, OpenAI, Gemini, DeepSeek, Qwen (with region), Fireworks and Custom (OpenAI-compatible); it uses the provider, model and API key from Settings (or the BFF's env key, like canvas chats). The BFF's `/api/llm` and `/api/agent` share one provider table
+- Sidebar agent operates the canvas: 12 tools (create, branch, merge, append, update, delete, focus, highlight, and branch-proposal / merge-plan / node-preview / chart cards) run in the browser, with a multi-step loop (up to 12 steps)
+
 - **DeepSeek provider** — DeepSeek V4.1 Flash (default) and V4 Pro through DeepSeek's OpenAI-compatible API
 - **Qwen provider (Alibaba Cloud Model Studio)** — Qwen3.7 Plus (default), Qwen4 Max and Qwen3.8 Flash, with a China (Beijing) / International (Singapore) region setting; `DASHSCOPE_BASE_URL` overrides the endpoint for workspace-specific domains
 - **Fireworks AI provider** — open models through one API key: DeepSeek V4.1 Flash (default), DeepSeek V4 Pro, Kimi K3.1 Pro, Kimi K3, Qwen4 Max and GLM-5.3
@@ -25,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Default models: `claude-opus-5-5`, `gpt-6.2-sol`, `gemini-4-hydrogen`; saved settings on the old built-in defaults move to the new ones
 - Anthropic requests use API version `2026-10-21`, no longer send `temperature`, and use the server-side refusal fallback on supported models; a refusal with no text is shown as an error
 - OpenAI requests send `temperature` only to models that accept it; the temperature slider is hidden for models that ignore it
-- Sidebar agent (BFF and Python): new default models, overridable with `ANTHROPIC_MODEL` / `OPENAI_MODEL` / `GEMINI_MODEL`; `AGENT_TEMPERATURE` is now opt-in; the OpenAI agent uses the Responses API
+- Sidebar agent: no longer picked by `AGENT_RUNTIME` / `ANTHROPIC_MODEL` / `OPENAI_MODEL` / `GEMINI_MODEL` on the BFF; it follows the Settings provider and model. The OpenAI agent uses the Responses API. (Python agent: new default models, `AGENT_TEMPERATURE` is now opt-in)
 - Dependencies updated to their latest compatible versions, including zod 4 and `@hono/node-server` 2 (#37)
 
 ### Fixed
@@ -35,10 +38,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Automatic titles not generated when the interface language is not English (#26)
 - Sidebar agent on Gemini failing after `gemini-2.0-flash` was shut down (#40)
 - GitHub icon in the top bar linking to a fork instead of `caudal-labs/caudalflow` (#29)
+- Sidebar agent not working: `/api/agent` was not proxied by the dev server, streamed plain text the client could not parse, and had no canvas tools
 
 ### Removed
 
 - Unused BFF experiments `apps/bff/src/server-new.ts` and `apps/bff/src/server-old.ts` (#38, #39)
+- Leftover CopilotKit stubs (`CopilotKitProviderShell`, `CanvasCopilotBridge`) and the stale `/api/copilotkit` dev proxy
 
 ### Security
 
