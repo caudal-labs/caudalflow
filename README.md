@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white" />
-  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" />
-  <img src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white" />
-  <img src="https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
-  <img src="https://img.shields.io/badge/Node.js-20+-339933?style=flat-square&logo=node.js&logoColor=white" />
-  <img src="https://img.shields.io/badge/Vercel%20AI%20SDK-4-000000?style=flat-square" />
-  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" />
+  <a href="https://github.com/caudal-labs/caudalflow/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/caudal-labs/caudalflow/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" /></a>
+  <a href="https://www.npmjs.com/package/caudalflow"><img src="https://img.shields.io/npm/v/caudalflow?style=flat-square&color=cb3837" alt="npm" /></a>
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
+  <img src="https://img.shields.io/badge/Vercel%20AI%20SDK-6-000000?style=flat-square" alt="Vercel AI SDK 6" />
+  <img src="https://img.shields.io/badge/Node.js-20.12+-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 20.12+" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License" /></a>
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  CaudalFlow is a visual canvas for AI conversations that lets you branch, explore, and merge ideas like a mind map — powered by LLMs. An optional AI copilot can create nodes, propose branches, plan merges, and render charts directly in the conversation.
+  CaudalFlow is a visual canvas for AI conversations. Branch from any sentence, explore ideas in parallel, and merge the threads back into one answer — with Claude, GPT, Gemini, DeepSeek, Qwen, open models on Fireworks, or your own local model.
 </p>
 
 <p align="center">
@@ -30,118 +30,72 @@
 
 ---
 
-## The Problem
+## Why
 
-Linear chat interfaces force you into a single thread. You ask a question, get an answer, and when you want to explore a tangent, you lose your original train of thought. Going back means scrolling through walls of text. Comparing two approaches means copy-pasting between tabs.
+Linear chat forces you into a single thread. Chase a tangent and you lose your train of thought; compare two approaches and you're copy-pasting between tabs.
 
-**Conversations aren't linear. Your tools shouldn't be either.**
-
-## The Solution
-
-CaudalFlow gives you an infinite canvas where every conversation is a node. Select a piece of text, branch into a deeper exploration. See something interesting in two different threads? Select them both and merge — the AI synthesizes context from all parents into a new insight.
-
-It's how research actually works: diverge, explore, converge.
+CaudalFlow gives you an infinite canvas where every conversation is a node. Select a sentence to branch into a deeper exploration. Select two threads and merge them — the AI synthesizes the context of every parent into a new answer. It's how research actually works: **diverge, explore, converge.**
 
 ---
 
 ## Features
 
-### AI Copilot
+### Branch from anything
 
-An assistant sidebar that doesn't just talk about your canvas — it operates it. The copilot can create nodes, branch conversations, merge threads, highlight findings, and delete nodes on your behalf. It sees the full canvas state on every step and reasons about your workspace before acting.
+Select any text in a reply and click **Branch**, or use the branch button under a reply to branch from the whole message. The new node inherits the parent's context, so the AI knows what was discussed and builds on it.
 
-The copilot runs on **the same provider, model and API key you picked in Settings** — Anthropic, OpenAI, Gemini, DeepSeek, Qwen, Fireworks or any OpenAI-compatible server. It needs the BFF (`npm run dev:bff`).
+### Merge threads
 
-The copilot exposes 12 tools to the agent: `createChatNode`, `createBranchFromNode`, `mergeChatNodes`, `appendNodeMessage`, `deleteChatNode`, `updateChatNode`, `focusChatNode`, `highlightWorkspaceFinding`, and four generative UI renders.
+Select two or more nodes and tell the AI what to do with them — *"compare these"*, *"find the connections"*, *"give me a verdict"*. It receives the full conversation of every selected node and writes one synthesized answer.
 
-### Generative UI
+### An AI copilot that operates the canvas
 
-The copilot renders rich, interactive cards inline in the chat:
+The assistant sidebar doesn't just talk about your canvas — it builds it. Ask it to *"map why the Western Roman Empire fell: branch into economy, military and climate, then merge a verdict"* and it creates the nodes, branches and merge for you. It sees the full canvas on every step and can create, branch, merge, update, focus and delete nodes, highlight findings, and render cards inline: branch proposals, merge plans, node previews and charts.
 
-- **Branch proposals** — the agent explains why a branch would be useful, with suggested topics
-- **Merge plans** — a preview of which nodes will be merged and the rationale, before the merge happens
-- **Node previews** — a summary card for any node, with a button to focus the viewport on it
-- **Charts** — pie, bar, and line charts rendered with Recharts, driven by the agent's analysis
+The copilot uses **the same provider, model and API key as your chats** — every provider below except Mock.
 
-### Infinite Conversation Canvas
+### Find and revisit
 
-Create chat nodes anywhere on an infinite, pannable, zoomable canvas. Each node is a full AI conversation with streaming responses, markdown rendering, and syntax highlighting.
+- **Search everything** — <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>F</kbd> searches every message and title on the canvas, highlights the matches and jumps between them
+- **Bookmarks** — select a passage and bookmark it; the bookmarks panel takes you back to its node in one click
+- **Workspaces** — separate canvases for separate projects, saved in your browser, with JSON import/export and Markdown export
 
-### Branch from Any Text
+### Keep it tidy
 
-Select any text in a conversation and branch into a new exploration. The child node inherits the parent's full context — the AI knows what was discussed and builds on it.
+- **Auto-arrange** lays the tree out for you
+- **Snap to grid** and **alignment guides** while dragging
+- **Color tags and labels** on nodes; collapse, minimize or maximize any node
 
-### Multi-Node Merge
+### Make it yours
 
-Hold **Shift + drag** to select multiple nodes, then merge them with a single action. Tell the AI to *"compare these concepts"*, *"find connections"*, or *"summarize together"* — it receives the full context from every selected conversation and synthesizes a unified response.
-
-### Multiple LLM Providers
-
-Plug in your preferred AI backend:
-
-| Provider | Models | Status |
-|----------|--------|--------|
-| **Anthropic** | Claude Opus 5.5 (default), Sonnet 5.5, Haiku 5.5, Fable 5.2 | Supported |
-| **OpenAI** | GPT-6.2 Sol (default), GPT-6.2 Astra, GPT-6.1 Terra, GPT-6 Luna | Supported |
-| **Google Gemini** | Gemini 4 Hydrogen (default), Gemini 4 Neon, Gemini 4 Carbon, Gemini 3.8 Flash | Supported |
-| **DeepSeek** | DeepSeek V4.1 Flash (default), DeepSeek V4 Pro | Supported |
-| **Qwen (Alibaba Cloud)** | Qwen3.7 Plus (default), Qwen4 Max, Qwen3.8 Flash | Supported |
-| **Fireworks AI** | Open models: DeepSeek V4.1 Flash (default), DeepSeek V4 Pro, Kimi K3.1 Pro, Kimi K3, Qwen4 Max, GLM-5.3 | Supported |
-| **Custom** | Any OpenAI-compatible server (Ollama, LM Studio, OpenRouter, vLLM…) | Supported |
-| **Mock** | Simulated responses | Built-in (for development) |
-
-Every provider except Mock also powers the copilot sidebar.
-
-**DeepSeek and Qwen work from mainland China.** For Qwen, choose the region in Settings — China (Beijing) or International (Singapore) — to match where your Alibaba Cloud Model Studio API key was created; keys only work in their own region. To use a workspace-specific Model Studio endpoint, set `DASHSCOPE_BASE_URL` on the BFF.
-
-Adding a new provider is four files and zero changes to the rest of the app — see the [Contributing Guide](CONTRIBUTING.md).
-
-### Workspaces
-
-Organize your explorations into separate workspaces. Each workspace persists its full state — nodes, edges, conversations, positions — to localStorage. Export and import workspaces as JSON, or export as Markdown for sharing and documentation.
-
-### Theme System
-
-Switch between light, dark, and system themes. The theme is applied consistently across all components using CSS variables. Theme preference is saved to localStorage.
-
-- **Dark theme** — deep dark background with high contrast
-- **Light theme** — clean white background for bright environments
-- **System** — automatically follows your OS theme setting
-
-### Internationalization (i18n)
-
-Full support for English and Chinese languages. All UI text, tooltips, and messages are internationalized. Language preference is saved to localStorage.
-
-### Node Interactions
-
-| Action | How |
-|--------|-----|
-| New node | Double-click canvas or `+` button |
-| Pan canvas | Hold **Space** + drag |
-| Select node | Click on node |
-| Multi-select nodes | **Shift** + drag |
-| Branch from text | Select text, click **Branch** button |
-| Delete node | Press **Delete**/**X** key or click **X** button (with confirmation) |
-| Collapse node | Click collapse button in header |
-| Maximize node | Click maximize in header |
-| Connect nodes | Drag from node handle to another node |
-| Create connected node | Drag from node handle to empty area |
-
-### Tooltips
-
-All toolbar buttons have descriptive tooltips that appear on hover, helping you understand each function.
+- **System prompts** — a global one in Settings, plus an optional one per workspace
+- **Light, dark and system** themes
+- **English and Chinese** interface
 
 ---
 
-## Quick Start
+## LLM providers
 
-### Option 1: Vercel (Recommended)
+| Provider | Models | Notes |
+|----------|--------|-------|
+| **Anthropic** | Claude Opus 5.5 (default), Sonnet 5.5, Haiku 5.5, Fable 5.2 | |
+| **OpenAI** | GPT-6.2 Sol (default), GPT-6.2 Astra, GPT-6.1 Terra, GPT-6 Luna | |
+| **Google Gemini** | Gemini 4 Hydrogen (default), Gemini 4 Neon, Gemini 4 Carbon, Gemini 3.8 Flash | |
+| **DeepSeek** | DeepSeek V4.1 Flash (default), DeepSeek V4 Pro | Works from mainland China |
+| **Qwen (Alibaba Cloud)** | Qwen3.7 Plus (default), Qwen4 Max, Qwen3.8 Flash | Works from mainland China; Beijing / Singapore region |
+| **Fireworks AI** | DeepSeek V4.1 Flash (default), DeepSeek V4 Pro, Kimi K3.1 Pro, Kimi K3, Qwen4 Max, GLM-5.3 | Open models, one API key |
+| **Custom** | Any OpenAI-compatible server — Ollama, LM Studio, vLLM, OpenRouter… | Bring your own endpoint |
+| **Mock** | Simulated replies | Try the app without a key |
 
-1. Fork the repository
-2. Import to Vercel
-3. Deploy
+The model field in Settings is free text, so any model your provider offers works; the list above is what Settings suggests.
 
-### Option 2: Local Development
+**Qwen keys are regional:** pick China (Beijing) or International (Singapore) in Settings to match where your Alibaba Cloud Model Studio key was created. For a workspace-specific Model Studio endpoint, set `DASHSCOPE_BASE_URL` on the BFF.
+
+---
+
+## Quick start
+
+Requires **Node.js 20.12+**.
 
 ```bash
 git clone https://github.com/caudal-labs/caudalflow.git
@@ -149,283 +103,128 @@ cd caudalflow
 npm install
 ```
 
-Start development server:
+**Try it without a key** (Mock provider only):
 
 ```bash
-npm run dev
+npm run dev            # http://localhost:5173
 ```
 
-Open **http://localhost:5173** — the app is ready.
-
-### Option 3: Full Stack (with BFF)
+**Use real models and the copilot** — run the BFF next to the frontend, in two terminals:
 
 ```bash
-npm run dev:ui          # Frontend only
-npm run dev:bff         # BFF server (port 4000)
+npm run dev:bff        # BFF on http://localhost:4000
+npm run dev:ui         # Frontend on http://localhost:5173
 ```
 
-Configure API key in Settings panel — no environment variables needed! Optionally, the BFF can hold the keys instead (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY`, `FIREWORKS_API_KEY` in the BFF environment, e.g. `apps/agent/.env` with `npm run dev:bff`). The copilot sidebar uses the same key: the one from Settings, else the BFF's.
+Then open **Settings**, pick a provider and paste your API key. That's all — no config files needed.
 
-> **Your keys stay on your machine.** API keys are stored in browser localStorage and sent directly to the provider.
+Prefer keeping keys on the server? Copy `apps/bff/.env.example` to `apps/bff/.env` and fill in the keys you use (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY`, `FIREWORKS_API_KEY`). A key set in Settings wins over the server's.
+
+> **Where your keys go:** a key you enter in Settings is stored in your browser (localStorage) and sent with each request to the BFF, which forwards it to the provider. The BFF doesn't store it.
+
+### Deploy to Vercel
+
+1. Fork the repository
+2. Import the fork at [vercel.com/new](https://vercel.com/new)
+3. Deploy — `vercel.json` serves the frontend and runs the BFF as a function under `/api`
+
+No environment variables are required: visitors enter their own key in Settings.
+
+> **Careful with server keys on a public deployment.** If you set provider keys in Vercel's environment, anyone who can open your deployment can use them. Only do that behind authentication or for trusted users. On Vercel the copilot also refuses Custom endpoints typed in Settings unless you pin one with `AGENT_CUSTOM_BASE_URL`.
 
 ---
 
-## How It Works
+## Using the canvas
 
-### The Canvas
-
-Built on [@xyflow/react](https://reactflow.dev/), every conversation is a draggable, resizable node on an infinite canvas. Edges connect parent and child nodes, labeled with the branching context.
-
-### Branching
-
-When you select text in a conversation and click **Branch**, CaudalFlow:
-
-1. Creates a new child node to the right of the parent
-2. Connects them with a labeled edge
-3. Builds a system prompt that includes the parent's conversation summary
-4. Auto-sends your prompt and streams the AI's response
-
-The child node "knows" what the parent discussed — follow-up messages continue with that context.
-
-### Merging
-
-When you Shift-drag to select 2+ nodes and submit an action:
-
-1. A new merge node is created, positioned to the right of all parents
-2. Edges connect every parent to the merge node
-3. The system prompt includes a **full Q&A digest** from each parent conversation
-4. The AI synthesizes across all contexts based on your action
-
-This is the killer feature — it lets you run parallel research threads and then converge them into a single, informed analysis.
-
-### AI Copilot
-
-The copilot sidebar talks to a TypeScript agent in the Hono BFF (`/api/agent`, Vercel AI SDK), so it deploys anywhere the BFF does:
-
-1. **One step per request** — the browser sends the conversation, a fresh canvas snapshot and the Settings provider/model; the BFF streams back text and tool calls from that provider
-2. **Tool calls run in the browser** — the canvas tools (`createChatNode`, `mergeChatNodes`, etc.) have no server-side code; the browser validates the arguments, mutates the Zustand stores and sends the results back, and the loop repeats until the model is done (max 12 steps)
-3. **Generative UI** — four render tools show React components (branch proposals, merge plans, node previews, charts) inline in the copilot chat
-
-The agent sees: active workspace, all nodes and edges, conversations (with message limits to fit context windows), selected nodes, merge context, and current LLM config.
-
-### State Management
-
-Four Zustand stores keep things clean:
-
-| Store | Responsibility |
-|-------|---------------|
-| `flowStore` | Nodes, edges, graph mutations |
-| `chatStore` | Messages per node, streaming state |
-| `settingsStore` | LLM config, UI preferences, theme, language |
-| `workspaceStore` | Multi-workspace management |
-
-Everything persists to localStorage with debounced auto-save.
+| Action | How |
+|--------|-----|
+| New node | Double-click the canvas, or the **+** button |
+| Pan | Hold <kbd>Space</kbd> and drag |
+| Zoom | Scroll, or the zoom buttons |
+| Select several nodes | Drag a rectangle on empty canvas, or <kbd>Shift</kbd>+drag |
+| Branch from text | Select text in a reply → **Branch** |
+| Branch from a whole reply | Branch button under the reply |
+| Merge | Select 2+ nodes → type what to do in the popup |
+| Search | <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>F</kbd>, then <kbd>Enter</kbd> / <kbd>Shift</kbd>+<kbd>Enter</kbd> |
+| Bookmark | Select text in a reply → **Bookmark** |
+| Delete a node | Select it and press <kbd>Delete</kbd> or <kbd>X</kbd>, or its **×** button |
+| Connect nodes | Drag from a node's handle to another node |
+| New connected node | Drag from a node's handle to empty canvas |
+| Close a popup | <kbd>Esc</kbd> |
 
 ---
 
-## Architecture
+## How it works
 
 ```
-┌──────────────────────────────────────────────────────┐
-│                     Frontend                          │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐           │
-│  │ ChatNode │──│ ChatNode │──│ ChatNode │           │
-│  │ (parent) │  │ (branch) │  │ (merge)  │           │
-│  └──────────┘  └──────────┘  └──────────┘           │
-│                                                      │
-│  ┌───────────┐ ┌───────────┐ ┌───────────┐          │
-│  │ flowStore │ │ chatStore │ │ settings  │          │
-│  └─────┬─────┘ └─────┬─────┘ └─────┬─────┘          │
-│        └──────────────┼─────────────┘                │
-│                       ▼                              │
-│         ┌──────────────────────┐                     │
-│         │  Copilot sidebar     │ ← 12 tools run here │
-│         │  (useAgent loop)     │ ← generative UI     │
-│         └──────────┬───────────┘                     │
-│                    │                                 │
-│  ┌─────────────────┼──────────────────┐              │
-│  │     LLM Service Layer (direct)     │              │
-│  │  ┌──────────┬──────────┬────────┐  │              │
-│  │  │Anthropic │  OpenAI  │  Mock  │  │              │
-│  │  └──────────┴──────────┴────────┘  │              │
-│  └────────────────────────────────────┘              │
-└──────────────────────┬───────────────────────────────┘
-                       │ /api/llm, /api/agent
-                       ▼
-            ┌─────────────────────┐
-            │    BFF (Hono)       │
-            │  LLM proxy + agent  │
-            │  (one provider      │
-            │   table for both)   │
-            └──────────┬──────────┘
-                       │
-                       ▼
-     Anthropic · OpenAI · Gemini · DeepSeek · Qwen
-              Fireworks · OpenAI-compatible
+Browser (React)
+ ├─ Canvas: chat nodes, branching, merging   ──  /api/llm   ──┐
+ └─ Copilot sidebar (tools run in the browser) ─  /api/agent ──┤
+                                                               ▼
+                                              BFF (Hono · Vercel AI SDK)
+                                              one provider table for both
+                                                               │
+             Anthropic · OpenAI · Gemini · DeepSeek · Qwen · Fireworks · OpenAI-compatible
 ```
 
-The canvas works with the mock provider without any backend. Real providers go through the BFF, which also powers the copilot sidebar.
-
-### Provider System
-
-Every LLM provider implements a single interface:
-
-```typescript
-interface LLMProvider {
-  id: string;
-  name: string;
-  streamChat(messages, config, callbacks, signal): void;
-}
-```
-
-Providers are registered at startup and selected at runtime. The rest of the app is completely provider-agnostic — branching, merging, context building, and streaming all work identically regardless of which AI is behind it.
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Framework | React 19 + TypeScript 5.9 |
-| Build | Vite 8 |
-| Styling | Tailwind CSS 4 |
-| Canvas | @xyflow/react 12 |
-| State | Zustand 5 |
-| AI | Vercel AI SDK |
-| LLM Providers | Anthropic, OpenAI, Custom (OpenAI Compatible) |
-| i18n | react-i18next |
-| Charts | Recharts 3 |
-| BFF | Hono 4 |
-| Markdown | react-markdown + remark-gfm |
-| Code Highlighting | react-syntax-highlighter (Prism) |
-| Icons | Lucide React |
-| IDs | nanoid |
-
-Runs in the browser — or with the full copilot stack.
+- **Canvas** — built on [@xyflow/react](https://reactflow.dev/). Every conversation is a node; edges carry the branch or merge context. State lives in Zustand stores (`flowStore`, `chatStore`, `settingsStore`, `workspaceStore`, …) and auto-saves to localStorage.
+- **Branching** — the child node gets a system prompt with the parent's conversation, so follow-ups keep that context.
+- **Merging** — the merge node's system prompt carries a Q&A digest of every parent, and the AI answers your action across all of them.
+- **Copilot** — each step, the browser sends the conversation, a fresh canvas snapshot and your provider settings to `/api/agent`; the BFF streams back text and tool calls; the browser runs the tool calls against the canvas and loops until the model is done (up to 12 steps).
+- **Providers** — the frontend talks to every provider through one small `LLMProvider` interface, and the BFF keeps a single provider table (`apps/bff/src/providers.ts`) for chats and the copilot, so both always support the same providers.
 
 ---
 
 ## Development
 
 ```bash
-# Canvas only
-npm run dev            # Dev server with HMR
+npm run dev            # Frontend with HMR (Mock provider works without the BFF)
+npm run dev:bff        # BFF: LLM proxy + copilot agent (port 4000)
 npm run build          # Type-check + production build
 npm run lint           # ESLint
-npm test               # Run unit tests
-npm run test:watch     # Tests in watch mode
-npm run preview        # Preview production build
-
-# With real providers and the copilot sidebar
-npm run dev:ui         # Frontend only (alias for dev)
-npm run dev:bff        # BFF server (Hono, port 4000): LLM proxy + copilot agent
+npm test               # Unit tests (Vitest)
+npm run preview        # Preview the production build
 ```
 
-### Project Structure
+### Project structure
 
 ```
 src/
 ├── components/
-│   ├── canvas/        # Canvas, CanvasControls, MergeSelectionPopup
-│   ├── copilot/       # CustomCopilotChat (sidebar), tool cards,
-│   │                  # canvasHandlers, canvasAgentState
-│   ├── nodes/         # ChatNode, ChatMessage, ChatInput, SelectionPopup
-│   ├── edges/         # TopicEdge (custom edge renderer)
-│   └── ui/            # SettingsPanel, HelpGuide, WorkspaceSelector
-├── hooks/             # useChatNode (core chat logic), usePersistence
-├── i18n/              # Internationalization (en.json, zh.json)
-├── stores/            # flowStore, chatStore, settingsStore, workspaceStore
+│   ├── canvas/        # Canvas, controls, search, merge popup, alignment guides
+│   ├── copilot/       # Copilot sidebar, tool cards, canvas handlers
+│   ├── nodes/         # ChatNode, messages, input, selection popup
+│   ├── edges/         # TopicEdge
+│   └── ui/            # Settings, bookmarks panel, help, workspaces
+├── hooks/             # Chat, agent loop, search, persistence, selection
+├── i18n/              # en.json, zh.json
+├── stores/            # flow, chat, settings, workspace, bookmarks, highlights
 ├── services/
 │   ├── llm.ts         # Streaming orchestrator
 │   ├── agent/         # Copilot: tool schemas, agent loop, SSE client
-│   └── providers/     # LLM providers: mock, openai, anthropic, gemini, deepseek, qwen, fireworks, custom
-├── types/             # chat.ts, flow.ts, workspace.ts
-└── utils/             # systemPrompts.ts, nodeLayout.ts
+│   └── providers/     # Provider implementations + model catalog (models.ts)
+├── types/
+└── utils/             # Prompts, layout, search, alignment, branching
 
 apps/
+├── bff/               # Hono BFF: /api/llm proxy + /api/agent copilot
 ├── agent/             # Legacy Python LangGraph agent (not used by the app)
-├── bff/               # Hono BFF — LLM proxy + copilot agent (/api/agent)
 └── mcp/               # Reserved for MCP integration
 ```
 
-### Adding a Provider
+### Adding a provider
 
-See the [step-by-step guide in CONTRIBUTING.md](CONTRIBUTING.md#adding-a-new-llm-provider). It's four files:
-
-1. Provider implementation (`services/providers/yourprovider.ts`)
-2. Register it (`services/providers/registry.ts`)
-3. Settings UI section (`components/ui/SettingsPanel.tsx`)
-4. Default config (`stores/settingsStore.ts`)
+Implement the provider in `src/services/providers/`, register it, add its defaults and Settings entry, and add one entry to `apps/bff/src/providers.ts` — that entry makes it work for both chats and the copilot. See [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-new-llm-provider) for the step-by-step guide.
 
 ---
 
-## Changelog
+## What's new
 
-### Unreleased
-
-- **Chinese models** — DeepSeek (V4.1 Flash, V4 Pro) and Qwen on Alibaba Cloud Model Studio (Qwen3.7 Plus, Qwen4 Max, Qwen3.8 Flash), with a Beijing / Singapore region setting
-- **Fireworks AI** — open models (DeepSeek, Kimi, Qwen, GLM) through one Fireworks API key
-- **Gemini for canvas chats** — Gemini 4 Hydrogen, Neon, Carbon and Gemini 3.8 Flash
-- **Updated models** — defaults are now Claude Opus 5.5, GPT-6.2 Sol and Gemini 4 Hydrogen, with model suggestions in Settings
-- **System prompts** — a global prompt in Settings plus an optional prompt per workspace
-- **Message actions** — buttons below each reply, including "Branch from this message"
-- **Version display** — app version in Settings, with a notice when an update is available
-- **Fixes** — Claude chats on current models, auto-titles on reasoning models and in Chinese, the GitHub link, and all npm security advisories
-
-### v2.1.0 (Latest)
-
-- **Theme System** — Light, dark, and system theme support with CSS variables
-- **Internationalization** — Full English and Chinese language support
-- **Custom Chat Panel** — Replaced CopilotKit sidebar with custom dark-themed chat component
-- **Improved Interactions** — Space key to pan, Delete/X key to delete (with confirmation)
-- **Node Collapse** — Collapsed nodes show as small cards, expand on click
-- **Connect to Create** — Drag from node handle to empty area to create connected node
-- **Tooltips** — All toolbar buttons have descriptive hover tooltips
-- **Markdown Export** — Export workspaces or selected nodes as Markdown for sharing and documentation
-- **GitHub Link** — Quick link to the repository from the top navigation bar
-- **Lint & Test Fixes** — Resolved 27 lint errors, added missing i18n dependencies, fixed broken test suite
-
-### v2.0.0
-
-- Major rewrite with CopilotKit integration
-- LangGraph agent support
-- Generative UI (branch proposals, merge plans, charts)
-- Multi-workspace support
-
----
-
-## Deployment
-
-### Vercel (Recommended)
-
-1. Fork the repository
-2. Go to [vercel.com/new](https://vercel.com/new)
-3. Import your fork
-4. Deploy
-
-No environment variables needed — API keys are configured in the app settings.
-
-### Other Platforms
-
-The app can be deployed to any Node.js platform:
-
-- Railway
-- Fly.io
-- Render
-- AWS Lambda
-- Cloudflare Workers
-
----
+The next release adds DeepSeek, Qwen, Fireworks AI and Gemini; a copilot that works with every provider; search, bookmarks, snap-to-grid and alignment guides; system prompts; message actions; and the latest Claude, GPT and Gemini models. See the [CHANGELOG](CHANGELOG.md) for the full history.
 
 ## Contributing
 
-We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for:
-
-- Development setup
-- Project structure walkthrough
-- Architecture decisions
-- Code style guide
-- PR process
+Contributions are welcome — bug reports, ideas and pull requests. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for setup, code style and the PR process, and look for issues labeled `good first issue`.
 
 ## License
 
@@ -434,5 +233,5 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for:
 ---
 
 <p align="center">
-  Built by <a href="https://github.com/caudal-labs">Caudal Labs</a> | Forked by <a href="https://github.com/yancongya">yancongya</a>
+  Built by <a href="https://github.com/caudal-labs">Caudal Labs</a> and <a href="https://github.com/caudal-labs/caudalflow/graphs/contributors">contributors</a>
 </p>

@@ -1,8 +1,17 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
 import { cors } from 'hono/cors';
 import { handleAgentRequest } from './agent';
 import { providerConfig, resolveApiKey, resolveProviderUrl } from './providers';
+
+// Optional local env files: apps/bff/.env, then the legacy apps/agent/.env. Variables already set
+// in the environment win, and a missing file is fine (fresh clones, Vercel).
+for (const rel of ['../.env', '../../agent/.env']) {
+  const file = fileURLToPath(new URL(rel, import.meta.url));
+  if (existsSync(file)) process.loadEnvFile(file);
+}
 
 const app = new Hono();
 

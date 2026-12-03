@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white" />
-  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" />
-  <img src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white" />
-  <img src="https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
-  <img src="https://img.shields.io/badge/Node.js-20+-339933?style=flat-square&logo=node.js&logoColor=white" />
-  <img src="https://img.shields.io/badge/Vercel%20AI%20SDK-4-000000?style=flat-square" />
-  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" />
+  <a href="https://github.com/caudal-labs/caudalflow/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/caudal-labs/caudalflow/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" /></a>
+  <a href="https://www.npmjs.com/package/caudalflow"><img src="https://img.shields.io/npm/v/caudalflow?style=flat-square&color=cb3837" alt="npm" /></a>
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
+  <img src="https://img.shields.io/badge/Vercel%20AI%20SDK-6-000000?style=flat-square" alt="Vercel AI SDK 6" />
+  <img src="https://img.shields.io/badge/Node.js-20.12+-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 20.12+" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License" /></a>
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  CaudalFlow 是一个可视化 AI 对话画布，让你像思维导图一样分支、探索和合并想法 — 由 LLM 驱动。可选的 AI 副驾驶可以直接在对话中创建节点、提出分支、规划合并和渲染图表。
+  CaudalFlow 是一个可视化 AI 对话画布。从任意一句话开分支，并行探索多个想法，再把各条线索合并成一个答案 — 支持 Claude、GPT、Gemini、DeepSeek、通义千问、Fireworks 上的开源模型，以及你自己的本地模型。
 </p>
 
 <p align="center">
@@ -30,118 +30,72 @@
 
 ---
 
-## 问题
+## 为什么
 
-线性聊天界面迫使你进入单一话题。你提问，得到答案，当你想探索一个分支时，你就失去了原来的思路。回去意味着在大量文本中滚动。比较两种方法意味着在标签页之间复制粘贴。
+线性聊天把你困在一条线程里。追一个旁支，就会丢掉原来的思路；比较两种方案，就得在标签页之间来回复制粘贴。
 
-**对话不是线性的。你的工具也不应该是。**
-
-## 解决方案
-
-CaudalFlow 为你提供一个无限画布，每个对话都是一个节点。选择一段文字，分支进入更深入的探索。在两个不同的线程中看到有趣的内容？选择它们并合并 — AI 从所有父节点合成上下文，产生新的洞察。
-
-这就是研究的实际工作方式：发散、探索、收敛。
+CaudalFlow 给你一块无限画布，每段对话都是一个节点。选中一句话，就能开分支深入探索；选中两条线索，就能合并 — AI 会综合所有父节点的上下文，给出新的答案。这正是研究的真实过程：**发散、探索、收敛。**
 
 ---
 
 ## 功能特性
 
-### AI 副驾驶
+### 从任意内容分支
 
-一个助手侧边栏，不仅谈论你的画布 — 它还能操作它。副驾驶可以创建节点、分支对话、合并线程、高亮发现，并代表你删除节点。它在每一步都能看到完整的画布状态，在行动之前推理你的工作区。
+在回复中选中任意文本并点击 **分支**，或用回复下方的分支按钮从整条消息开分支。新节点继承父节点的上下文，AI 知道之前讨论过什么，并在此基础上继续。
 
-副驾驶使用**你在设置中选择的同一提供商、模型和 API Key** — Anthropic、OpenAI、Gemini、DeepSeek、通义千问、Fireworks 或任何 OpenAI 兼容服务。需要运行 BFF（`npm run dev:bff`）。
+### 合并线索
 
-副驾驶向代理暴露了 12 个工具：`createChatNode`、`createBranchFromNode`、`mergeChatNodes`、`appendNodeMessage`、`deleteChatNode`、`updateChatNode`、`focusChatNode`、`highlightWorkspaceFinding`，以及四个生成式 UI 渲染。
+选中两个或更多节点，告诉 AI 要做什么 — *“比较这些”*、*“找出联系”*、*“给出结论”*。它会读取每个选中节点的完整对话，写出一个综合的答案。
 
-### 生成式 UI
+### 能操控画布的 AI 副驾驶
 
-副驾驶在聊天中渲染丰富的交互式卡片：
+助手侧边栏不只是谈论你的画布 — 它会动手搭建。让它 *“梳理西罗马帝国为何灭亡：分成经济、军事和气候三个分支，再合并出结论”*，它就会替你创建节点、分支和合并。它每一步都能看到完整的画布，可以创建、分支、合并、更新、聚焦和删除节点，高亮发现，并在聊天中渲染卡片：分支提案、合并计划、节点预览和图表。
 
-- **分支提案** — 代理解释为什么分支会有用，并提供建议的主题
-- **合并计划** — 在合并发生之前预览哪些节点将被合并以及理由
-- **节点预览** — 任何节点的摘要卡片，带有聚焦视口的按钮
-- **图表** — 使用 Recharts 渲染的饼图、柱状图和折线图，由代理分析驱动
+副驾驶使用**与聊天相同的提供商、模型和 API Key** — 支持下表中除 Mock 外的所有提供商。
 
-### 无限对话画布
+### 查找与回顾
 
-在无限的、可平移的、可缩放的画布上创建聊天节点。每个节点都是一个完整的 AI 对话，支持流式响应、Markdown 渲染和语法高亮。
+- **全局搜索** — <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>F</kbd> 搜索画布上所有消息和标题，高亮匹配节点并在结果间跳转
+- **书签** — 选中一段文字加入书签，在书签面板中一键跳回所在节点
+- **工作区** — 不同项目使用不同画布，保存在浏览器中，支持 JSON 导入/导出和 Markdown 导出
 
-### 从任意文本分支
+### 保持整洁
 
-选择对话中的任何文字，分支进入新的探索。子节点继承父节点的完整上下文 — AI 知道讨论了什么，并在此基础上构建。
+- **自动排列** 一键整理整棵树
+- 拖动时的 **网格吸附** 和 **对齐参考线**
+- 节点的 **颜色标签和标注**；任意节点可折叠、最小化或最大化
 
-### 多节点合并
+### 个性化
 
-按住 **Shift + 拖动** 选择多个节点，然后用单个操作合并它们。告诉 AI *"比较这些概念"*、*"寻找联系"* 或 *"一起总结"* — 它接收每个选定对话的完整上下文，并合成统一的响应。
+- **系统提示词** — 设置中的全局提示词，以及可选的工作区提示词
+- **浅色、深色和跟随系统** 主题
+- **中文和英文** 界面
 
-### 多 LLM 提供商
+---
 
-插入你偏好的 AI 后端：
+## LLM 提供商
 
-| 提供商 | 模型 | 状态 |
+| 提供商 | 模型 | 说明 |
 |--------|------|------|
-| **Anthropic** | Claude Opus 5.5（默认）、Sonnet 5.5、Haiku 5.5、Fable 5.2 | 支持 |
-| **OpenAI** | GPT-6.2 Sol（默认）、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna | 支持 |
-| **Google Gemini** | Gemini 4 Hydrogen（默认）、Gemini 4 Neon、Gemini 4 Carbon、Gemini 3.8 Flash | 支持 |
-| **DeepSeek（深度求索）** | DeepSeek V4.1 Flash（默认）、DeepSeek V4 Pro | 支持 |
-| **通义千问 Qwen（阿里云百炼）** | Qwen3.7 Plus（默认）、Qwen4 Max、Qwen3.8 Flash | 支持 |
-| **Fireworks AI** | 开源模型：DeepSeek V4.1 Flash（默认）、DeepSeek V4 Pro、Kimi K3.1 Pro、Kimi K3、Qwen4 Max、GLM-5.3 | 支持 |
-| **Custom** | 任何兼容 OpenAI 的服务（Ollama、LM Studio、OpenRouter、vLLM…） | 支持 |
-| **Mock** | 模拟响应 | 内置（用于开发） |
+| **Anthropic** | Claude Opus 5.5（默认）、Sonnet 5.5、Haiku 5.5、Fable 5.2 | |
+| **OpenAI** | GPT-6.2 Sol（默认）、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna | |
+| **Google Gemini** | Gemini 4 Hydrogen（默认）、Gemini 4 Neon、Gemini 4 Carbon、Gemini 3.8 Flash | |
+| **DeepSeek** | DeepSeek V4.1 Flash（默认）、DeepSeek V4 Pro | 中国大陆可直接访问 |
+| **通义千问（阿里云）** | Qwen3.7 Plus（默认）、Qwen4 Max、Qwen3.8 Flash | 中国大陆可直接访问；北京 / 新加坡地域 |
+| **Fireworks AI** | DeepSeek V4.1 Flash（默认）、DeepSeek V4 Pro、Kimi K3.1 Pro、Kimi K3、Qwen4 Max、GLM-5.3 | 开源模型，一个 API Key |
+| **Custom** | 任何兼容 OpenAI 的服务 — Ollama、LM Studio、vLLM、OpenRouter… | 使用你自己的接口地址 |
+| **Mock** | 模拟回复 | 无需 Key 即可体验 |
 
-除 Mock 外，所有提供商也都可以驱动副驾驶侧边栏。
+设置中的模型字段可自由填写，提供商支持的任何模型都能用；上表是设置中给出的建议。
 
-**DeepSeek 和通义千问在中国内地可直接使用。** 使用通义千问时，请在设置中选择地域 — 中国内地（北京）或国际（新加坡）— 与创建阿里云百炼 API Key 时的地域保持一致；API Key 仅在其所属地域有效。如需使用业务空间专属的百炼接入地址，请在 BFF 上设置 `DASHSCOPE_BASE_URL`。
-
-添加新提供商只需四个文件，其余应用零更改 — 参见 [贡献指南](CONTRIBUTING.md)。
-
-### 工作区
-
-将你的探索组织到不同的工作区中。每个工作区持久化其完整状态 — 节点、边、对话、位置 — 到 localStorage。以 JSON 文件导出和导入工作区。
-
-### 主题系统
-
-在亮色、暗色和系统主题之间切换。主题使用 CSS 变量一致地应用于所有组件。主题偏好保存到 localStorage。
-
-- **暗色主题** — 深色背景，高对比度
-- **亮色主题** — 干净的白色背景，适合明亮环境
-- **系统** — 自动跟随操作系统的主题设置
-
-### 国际化 (i18n)
-
-完整支持英语和中文。所有 UI 文本、工具提示和消息都已国际化。语言偏好保存到 localStorage。
-
-### 节点交互
-
-| 操作 | 方式 |
-|------|------|
-| 新建节点 | 双击画布或 `+` 按钮 |
-| 平移画布 | 按住 **空格** + 拖动 |
-| 选择节点 | 点击节点 |
-| 多选节点 | **Shift** + 拖动 |
-| 从文本分支 | 选择文本，点击 **分支** 按钮 |
-| 删除节点 | 按 **Delete**/**X** 键或点击 **X** 按钮（带确认） |
-| 折叠节点 | 点击标题栏中的折叠按钮 |
-| 最大化节点 | 点击标题栏中的最大化按钮 |
-| 连接节点 | 从节点连接点拖动到另一个节点 |
-| 创建连接节点 | 从节点连接点拖动到空白区域 |
-
-### 工具提示
-
-所有工具栏按钮都有描述性工具提示，悬停时显示，帮助你理解每个功能。
+**通义千问的 API Key 区分地域：** 请在设置中选择中国（北京）或国际（新加坡），与你的阿里云百炼（Model Studio）API Key 创建地域一致。如需使用业务空间专属的接入地址，请在 BFF 上设置 `DASHSCOPE_BASE_URL`。
 
 ---
 
 ## 快速开始
 
-### 方式一：Vercel（推荐）
-
-1. Fork 仓库
-2. 导入到 Vercel
-3. 部署
-
-### 方式二：本地开发
+需要 **Node.js 20.12+**。
 
 ```bash
 git clone https://github.com/caudal-labs/caudalflow.git
@@ -149,175 +103,87 @@ cd caudalflow
 npm install
 ```
 
-启动开发服务器：
+**无需 Key 先体验**（仅 Mock 提供商）：
 
 ```bash
-npm run dev
+npm run dev            # http://localhost:5173
 ```
 
-打开 **http://localhost:5173** — 应用已就绪。
-
-### 方式三：完整栈（带 BFF）
+**使用真实模型和副驾驶** — 在两个终端中分别运行 BFF 和前端：
 
 ```bash
-npm run dev:ui          # 仅前端
-npm run dev:bff         # BFF 服务器（端口 4000）
+npm run dev:bff        # BFF：http://localhost:4000
+npm run dev:ui         # 前端：http://localhost:5173
 ```
 
-在设置面板中配置 API Key — 无需环境变量！也可以选择把密钥放在 BFF 上（在 BFF 环境中设置 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY`、`DEEPSEEK_API_KEY`、`DASHSCOPE_API_KEY`、`FIREWORKS_API_KEY`，例如使用 `npm run dev:bff` 时写入 `apps/agent/.env`）。副驾驶侧边栏使用同一个密钥：优先使用设置中的密钥，否则使用 BFF 的密钥。
+然后打开 **设置**，选择提供商并粘贴你的 API Key 即可 — 不需要任何配置文件。
 
-> **你的密钥留在你的机器上。** API 密钥存储在浏览器 localStorage 中，直接发送给提供商。
+更希望把 Key 放在服务端？将 `apps/bff/.env.example` 复制为 `apps/bff/.env`，填入你要用的 Key（`ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY`、`DEEPSEEK_API_KEY`、`DASHSCOPE_API_KEY`、`FIREWORKS_API_KEY`）。设置中填写的 Key 优先于服务端的 Key。
+
+> **你的 Key 去了哪里：** 在设置中填写的 Key 保存在你的浏览器（localStorage）中，每次请求时发送给 BFF，再由 BFF 转发给提供商。BFF 不会保存它。
+
+### 部署到 Vercel
+
+1. Fork 本仓库
+2. 在 [vercel.com/new](https://vercel.com/new) 导入你的 Fork
+3. 部署 — `vercel.json` 会托管前端，并把 BFF 作为 `/api` 下的函数运行
+
+无需设置环境变量：访问者在设置中填写自己的 Key。
+
+> **公开部署时请谨慎设置服务端 Key。** 如果在 Vercel 环境变量中设置了提供商 Key，任何能打开你部署的人都可以使用它们。只在有身份验证或用户可信时这样做。在 Vercel 上，副驾驶也会拒绝设置中填写的 Custom 接口地址，除非你用 `AGENT_CUSTOM_BASE_URL` 指定一个。
+
+---
+
+## 画布操作
+
+| 操作 | 方法 |
+|------|------|
+| 新建节点 | 双击画布，或点击 **+** 按钮 |
+| 平移 | 按住 <kbd>空格</kbd> 并拖动 |
+| 缩放 | 滚动鼠标滚轮，或使用缩放按钮 |
+| 多选节点 | 在空白画布上拖出矩形，或 <kbd>Shift</kbd>+拖动 |
+| 从文本分支 | 在回复中选中文本 → **分支** |
+| 从整条回复分支 | 回复下方的分支按钮 |
+| 合并 | 选中 2 个以上节点 → 在弹窗中输入要做什么 |
+| 搜索 | <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>F</kbd>，然后 <kbd>Enter</kbd> / <kbd>Shift</kbd>+<kbd>Enter</kbd> |
+| 加入书签 | 在回复中选中文本 → **书签** |
+| 删除节点 | 选中后按 <kbd>Delete</kbd> 或 <kbd>X</kbd>，或点击节点的 **×** 按钮 |
+| 连接节点 | 从节点的连接点拖到另一个节点 |
+| 新建相连节点 | 从节点的连接点拖到空白画布 |
+| 关闭弹窗 | <kbd>Esc</kbd> |
 
 ---
 
 ## 工作原理
 
-### 画布
-
-基于 [@xyflow/react](https://reactflow.dev/) 构建，每个对话都是无限画布上可拖动、可调整大小的节点。边连接父节点和子节点，并标注分支上下文。
-
-### 分支
-
-当你在对话中选择文本并点击 **分支** 时，CaudalFlow：
-
-1. 在父节点右侧创建新的子节点
-2. 用带标签的边连接它们
-3. 构建包含父对话摘要的系统提示
-4. 自动发送你的提示并流式传输 AI 的响应
-
-子节点"知道"父节点讨论了什么 — 后续消息会继续使用该上下文。
-
-### 合并
-
-当你 Shift 拖动选择 2+ 个节点并提交操作时：
-
-1. 创建新的合并节点，位于所有父节点右侧
-2. 边将每个父节点连接到合并节点
-3. 系统提示包含来自每个父对话的**完整问答摘要**
-4. AI 根据你的操作跨所有上下文进行合成
-
-这是杀手级功能 — 它让你运行并行研究线程，然后将它们收敛成一个统一的、有见地的分析。
-
-### AI 副驾驶
-
-副驾驶侧边栏连接 Hono BFF 中的 TypeScript 代理（`/api/agent`，Vercel AI SDK），因此可以部署在 BFF 能运行的任何地方：
-
-1. **每次请求一步** — 浏览器发送对话、最新的画布快照以及设置中的提供商/模型；BFF 流式返回该提供商的文本和工具调用
-2. **工具在浏览器中执行** — 画布工具（`createChatNode`、`mergeChatNodes` 等）没有服务端代码；浏览器校验参数、修改 Zustand stores 并回传结果，循环直到模型完成（最多 12 步）
-3. **生成式 UI** — 四个渲染工具在副驾驶聊天中显示 React 组件（分支提案、合并计划、节点预览、图表）
-
-代理可以看到：活动工作区、所有节点和边、对话（带消息限制以适应上下文窗口）、选定节点、合并上下文和当前 LLM 配置。
-
-### 状态管理
-
-四个 Zustand stores 保持整洁：
-
-| Store | 职责 |
-|-------|------|
-| `flowStore` | 节点、边、图操作 |
-| `chatStore` | 每个节点的消息、流式状态 |
-| `settingsStore` | LLM 配置、UI 偏好、主题、语言 |
-| `workspaceStore` | 多工作区管理 |
-
-所有内容都通过防抖自动保存持久化到 localStorage。
-
----
-
-## 架构
-
 ```
-┌──────────────────────────────────────────────────────┐
-│                     前端                              │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐           │
-│  │ ChatNode │──│ ChatNode │──│ ChatNode │           │
-│  │ (父节点) │  │ (分支)   │  │ (合并)   │           │
-│  └──────────┘  └──────────┘  └──────────┘           │
-│                                                      │
-│  ┌───────────┐ ┌───────────┐ ┌───────────┐          │
-│  │ flowStore │ │ chatStore │ │ settings  │          │
-│  └─────┬─────┘ └─────┬─────┘ └─────┬─────┘          │
-│        └──────────────┼─────────────┘                │
-│                       ▼                              │
-│         ┌──────────────────────┐                     │
-│         │  副驾驶侧边栏        │ ← 12 个工具在此执行 │
-│         │  (useAgent 循环)     │ ← 生成式 UI         │
-│         └──────────┬───────────┘                     │
-│                    │                                 │
-│  ┌─────────────────┼──────────────────┐              │
-│  │     LLM 服务层（直接）              │              │
-│  │  ┌──────────┬──────────┬────────┐  │              │
-│  │  │Anthropic │  OpenAI  │  Mock  │  │              │
-│  │  └──────────┴──────────┴────────┘  │              │
-│  └────────────────────────────────────┘              │
-└──────────────────────┬───────────────────────────────┘
-                       │ /api/llm, /api/agent
-                       ▼
-            ┌─────────────────────┐
-            │    BFF (Hono)       │
-            │  LLM 代理 + 副驾驶  │
-            │  （共用一张提供商表）│
-            └──────────┬──────────┘
-                       │
-                       ▼
-     Anthropic · OpenAI · Gemini · DeepSeek · 通义千问
-              Fireworks · OpenAI 兼容服务
+浏览器（React）
+ ├─ 画布：聊天节点、分支、合并        ──  /api/llm   ──┐
+ └─ 副驾驶侧边栏（工具在浏览器中执行） ──  /api/agent ──┤
+                                                       ▼
+                                      BFF（Hono · Vercel AI SDK）
+                                      两者共用一张提供商表
+                                                       │
+        Anthropic · OpenAI · Gemini · DeepSeek · 通义千问 · Fireworks · OpenAI 兼容
 ```
 
-使用 Mock 提供商时画布无需任何后端。真实提供商通过 BFF 访问，BFF 同时驱动副驾驶侧边栏。
-
-### 提供商系统
-
-每个 LLM 提供商实现单一接口：
-
-```typescript
-interface LLMProvider {
-  id: string;
-  name: string;
-  streamChat(messages, config, callbacks, signal): void;
-}
-```
-
-提供商在启动时注册，在运行时选择。应用的其余部分完全与提供商无关 — 分支、合并、上下文构建和流式传输在无论使用哪个 AI 的情况下都完全相同。
-
----
-
-## 技术栈
-
-| 层级 | 技术 |
-|------|------|
-| 框架 | React 19 + TypeScript 5.9 |
-| 构建 | Vite 8 |
-| 样式 | Tailwind CSS 4 |
-| 画布 | @xyflow/react 12 |
-| 状态 | Zustand 5 |
-| AI | Vercel AI SDK |
-| LLM 提供商 | Anthropic, OpenAI, 自定义（OpenAI 兼容） |
-| 国际化 | react-i18next |
-| 图表 | Recharts 3 |
-| BFF | Hono 4 |
-| Markdown | react-markdown + remark-gfm |
-| 代码高亮 | react-syntax-highlighter (Prism) |
-| 图标 | Lucide React |
-| ID | nanoid |
-
-可在浏览器中运行 — 或使用完整的副驾驶栈。
+- **画布** — 基于 [@xyflow/react](https://reactflow.dev/)。每段对话都是一个节点，边上记录分支或合并的上下文。状态保存在 Zustand store 中（`flowStore`、`chatStore`、`settingsStore`、`workspaceStore` 等），并自动保存到 localStorage。
+- **分支** — 子节点的系统提示词包含父节点的对话，后续追问会保留这些上下文。
+- **合并** — 合并节点的系统提示词包含每个父节点的问答摘要，AI 会基于所有父节点回答你的指令。
+- **副驾驶** — 每一步，浏览器把对话、最新的画布快照和你的提供商设置发送到 `/api/agent`；BFF 流式返回文本和工具调用；浏览器在画布上执行这些工具调用，并循环直到模型完成（最多 12 步）。
+- **提供商** — 前端通过一个小巧的 `LLMProvider` 接口对接所有提供商，BFF 为聊天和副驾驶维护同一张提供商表（`apps/bff/src/providers.ts`），因此两者支持的提供商始终一致。
 
 ---
 
 ## 开发
 
 ```bash
-# 仅画布
-npm run dev            # 带 HMR 的开发服务器
+npm run dev            # 带热更新的前端（无需 BFF 即可使用 Mock）
+npm run dev:bff        # BFF：LLM 代理 + 副驾驶 agent（端口 4000）
 npm run build          # 类型检查 + 生产构建
 npm run lint           # ESLint
-npm test               # 运行单元测试
-npm run test:watch     # 监视模式下的测试
+npm test               # 单元测试（Vitest）
 npm run preview        # 预览生产构建
-
-# 使用真实提供商和副驾驶侧边栏
-npm run dev:ui         # 仅前端（dev 的别名）
-npm run dev:bff        # BFF 服务器（Hono，端口 4000）：LLM 代理 + 副驾驶
 ```
 
 ### 项目结构
@@ -325,110 +191,47 @@ npm run dev:bff        # BFF 服务器（Hono，端口 4000）：LLM 代理 + �
 ```
 src/
 ├── components/
-│   ├── canvas/        # Canvas, CanvasControls, MergeSelectionPopup
-│   ├── copilot/       # CustomCopilotChat（侧边栏）、工具卡片、
-│   │                  # canvasHandlers, canvasAgentState
-│   ├── nodes/         # ChatNode, ChatMessage, ChatInput, SelectionPopup
-│   ├── edges/         # TopicEdge（自定义边渲染器）
-│   └── ui/            # SettingsPanel, HelpGuide, WorkspaceSelector
-├── hooks/             # useChatNode（核心聊天逻辑）, usePersistence
-├── i18n/              # 国际化（en.json, zh.json）
-├── stores/            # flowStore, chatStore, settingsStore, workspaceStore
+│   ├── canvas/        # 画布、控制栏、搜索、合并弹窗、对齐参考线
+│   ├── copilot/       # 副驾驶侧边栏、工具卡片、画布操作
+│   ├── nodes/         # ChatNode、消息、输入框、选区弹窗
+│   ├── edges/         # TopicEdge
+│   └── ui/            # 设置、书签面板、帮助、工作区
+├── hooks/             # 聊天、agent 循环、搜索、持久化、文本选择
+├── i18n/              # en.json、zh.json
+├── stores/            # flow、chat、settings、workspace、书签、高亮
 ├── services/
-│   ├── llm.ts         # 流式编排器
-│   ├── agent/         # 副驾驶：工具定义、代理循环、SSE 客户端
-│   └── providers/     # LLM 提供商：mock, openai, anthropic, gemini, deepseek, qwen, fireworks, custom
-├── types/             # chat.ts, flow.ts, workspace.ts
-└── utils/             # systemPrompts.ts, nodeLayout.ts
+│   ├── llm.ts         # 流式请求编排
+│   ├── agent/         # 副驾驶：工具定义、agent 循环、SSE 客户端
+│   └── providers/     # 各提供商实现 + 模型目录（models.ts）
+├── types/
+└── utils/             # 提示词、布局、搜索、对齐、分支
 
 apps/
-├── agent/             # 旧版 Python LangGraph 代理（应用不再使用）
-├── bff/               # Hono BFF — LLM 代理 + 副驾驶（/api/agent）
-└── mcp/               # 预留 MCP 集成
+├── bff/               # Hono BFF：/api/llm 代理 + /api/agent 副驾驶
+├── agent/             # 旧版 Python LangGraph agent（应用已不再使用）
+└── mcp/               # 预留给 MCP 集成
 ```
 
 ### 添加提供商
 
-参见 [CONTRIBUTING.md 中的分步指南](CONTRIBUTING.md#添加新的-llm-提供商)。只需四个文件：
-
-1. 提供商实现（`services/providers/yourprovider.ts`）
-2. 注册它（`services/providers/registry.ts`）
-3. 设置 UI 部分（`components/ui/SettingsPanel.tsx`）
-4. 默认配置（`stores/settingsStore.ts`）
+在 `src/services/providers/` 中实现提供商并注册，添加默认配置和设置项，再在 `apps/bff/src/providers.ts` 中添加一条记录 — 这一条记录就能让它同时用于聊天和副驾驶。详细步骤见 [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-new-llm-provider)。
 
 ---
 
-## 更新日志
+## 最新变化
 
-### 未发布
-
-- **国产大模型** — 支持 DeepSeek（V4.1 Flash、V4 Pro）和阿里云百炼通义千问（Qwen3.7 Plus、Qwen4 Max、Qwen3.8 Flash），可选择北京 / 新加坡地域
-- **Fireworks AI** — 通过一个 Fireworks API Key 使用开源模型（DeepSeek、Kimi、通义千问、GLM）
-- **画布对话支持 Gemini** — Gemini 4 Hydrogen、Neon、Carbon 和 Gemini 3.8 Flash
-- **模型更新** — 默认模型改为 Claude Opus 5.5、GPT-6.2 Sol 和 Gemini 4 Hydrogen，设置中提供模型建议
-- **系统提示词** — 设置中的全局提示词，以及每个工作区可选的提示词
-- **消息操作** — 每条回复下方的操作按钮，包括「从此消息新开分支」
-- **版本显示** — 在设置中显示应用版本，有新版本时会提示
-- **修复** — 当前 Claude 模型的对话、推理模型和中文界面下的自动标题、GitHub 链接，以及全部 npm 安全公告
-
-### v2.1.0（最新）
-
-- **主题系统** — 支持亮色、暗色和系统主题，使用 CSS 变量
-- **国际化** — 完整的中英文语言支持
-- **自定义聊天面板** — 替换 CopilotKit 侧边栏为自定义暗色主题聊天组件
-- **改进的交互** — 空格键平移，Delete/X 键删除（带确认）
-- **节点折叠** — 折叠的节点显示为小卡片，点击展开
-- **连接创建** — 从节点连接点拖动到空白区域创建连接节点
-- **工具提示** — 所有工具栏按钮都有描述性悬停提示
-
-### v2.0.0
-
-- 与 CopilotKit 集成的重大重写
-- LangGraph 代理支持
-- 生成式 UI（分支提案、合并计划、图表）
-- 多工作区支持
-
----
-
-## 部署
-
-### Vercel（推荐）
-
-1. Fork 仓库
-2. 前往 [vercel.com/new](https://vercel.com/new)
-3. 导入你的 fork
-4. 部署
-
-无需环境变量 — API 密钥在应用设置中配置。
-
-### 其他平台
-
-应用可以部署到任何 Node.js 平台：
-
-- Railway
-- Fly.io
-- Render
-- AWS Lambda
-- Cloudflare Workers
-
----
+下一个版本新增 DeepSeek、通义千问、Fireworks AI 和 Gemini；支持所有提供商的副驾驶；全局搜索、书签、网格吸附和对齐参考线；系统提示词；消息操作按钮；以及最新的 Claude、GPT 和 Gemini 模型。完整历史见 [CHANGELOG](CHANGELOG.md)。
 
 ## 贡献
 
-欢迎贡献！参见 [CONTRIBUTING.md](CONTRIBUTING.md) 了解：
-
-- 开发设置
-- 项目结构导览
-- 架构决策
-- 代码风格指南
-- PR 流程
+欢迎贡献 — 问题反馈、想法和 Pull Request 都可以。请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 了解开发环境、代码风格和 PR 流程，也可以从标记为 `good first issue` 的 issue 开始。
 
 ## 许可证
 
-[MIT](LICENSE) — 使用它、Fork 它、在它基础上构建。
+[MIT](LICENSE) — 随意使用、Fork 和二次开发。
 
 ---
 
 <p align="center">
-  由 <a href="https://github.com/caudal-labs">Caudal Labs</a> 构建 | Fork by <a href="https://github.com/yancongya">yancongya</a>
+  由 <a href="https://github.com/caudal-labs">Caudal Labs</a> 和 <a href="https://github.com/caudal-labs/caudalflow/graphs/contributors">贡献者们</a> 共同打造
 </p>

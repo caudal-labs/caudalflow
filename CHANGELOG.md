@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Global search** (#6) — Ctrl/Cmd+F searches every message and node title, highlights matching nodes and steps through them with Enter / Shift+Enter
+- **Bookmarks** (#14) — bookmark a selected passage and jump back to its node from the bookmarks panel; bookmarks belong to their workspace and are included in workspace export
+- **Snap to grid and alignment guides** (#21) — optional 20 px grid snap, and dashed guides with a light snap when a dragged node lines up with another
+- New demo video and GIF in the README, showing the current features
+- `apps/bff/.env.example` listing every optional BFF variable
 - **Sidebar agent supports every chat provider** — Anthropic, OpenAI, Gemini, DeepSeek, Qwen (with region), Fireworks and Custom (OpenAI-compatible); it uses the provider, model and API key from Settings (or the BFF's env key, like canvas chats). The BFF's `/api/llm` and `/api/agent` share one provider table
 - Sidebar agent operates the canvas: 12 tools (create, branch, merge, append, update, delete, focus, highlight, and branch-proposal / merge-plan / node-preview / chart cards) run in the browser, with a multi-step loop (up to 12 steps)
 
@@ -33,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `npm run dev:bff` crashing on a fresh clone because it required `apps/agent/.env`; the BFF now loads `apps/bff/.env` (or the legacy `apps/agent/.env`) only if present
+- Help panel saying click-and-drag pans the canvas (it selects; panning is Space + drag)
 - Sidebar agent leaving the root chat empty when it reused the starter "New Chat" node: the prompt now requires seeding it, and tool results tell the model when a node it renamed, created or branched from has no messages
 - Anthropic chats failing with a 400 on current Claude models because `temperature` was always sent (#40)
 - Automatic titles not generated on reasoning models (the 20-token limit was spent on reasoning) (#40)

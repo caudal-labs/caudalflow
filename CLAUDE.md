@@ -10,7 +10,7 @@ npm run dev            # Dev server at http://localhost:5173
 
 # Real providers + sidebar agent: frontend + BFF
 npm run dev:ui         # Frontend only (alias for vite); proxies /api/llm and /api/agent to BFF_URL (default :4000)
-npm run dev:bff        # BFF server at http://localhost:4000 (reads apps/agent/.env)
+npm run dev:bff        # BFF server at http://localhost:4000 (loads apps/bff/.env if present)
 
 # Quality
 npm run build          # Type-check + production build (tsc -b && vite build)
@@ -114,7 +114,7 @@ Every provider implements `LLMProvider` interface (`services/providers/types.ts`
 - Registered in `services/providers/registry.ts`
 - Providers use raw `fetch` with SSE streaming — no SDKs
 - `services/providers/models.ts` holds default models and which request params each model accepts (no `temperature` for Claude or OpenAI reasoning models; low effort for utility calls like title generation)
-- Real LLM requests are proxied through the BFF (API keys stored server-side in `apps/agent/.env`)
+- Real LLM requests are proxied through the BFF (key from Settings in `x-api-key`, else the BFF env key, e.g. from `apps/bff/.env`)
 
 ### Key Patterns
 
@@ -191,7 +191,7 @@ Agent has its own version in `apps/agent/pyproject.toml`. Tag with `agent-v*` to
 
 ## Environment Variables
 
-### BFF (`npm run dev:bff` loads `apps/agent/.env`)
+### BFF (`apps/bff/.env`, optional — see `apps/bff/.env.example`; the legacy `apps/agent/.env` is still read if present)
 
 All optional: keys can be set in Settings instead. The canvas chats and the sidebar agent read the same ones.
 
