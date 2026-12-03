@@ -30,7 +30,6 @@
 - `src/services/agent/client.ts` - Agent 客户端
 - `src/services/agent/useAgent.ts` - Agent React Hook
 - `src/services/agent/index.ts` - 导出文件
-- `apps/bff/src/server-new.ts` - 新的 BFF 服务器（使用 Vercel AI SDK）
 
 ## Changes Made
 - `src/components/copilot/CustomCopilotChat.tsx` - 使用新的 useAgent hook
