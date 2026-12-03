@@ -132,7 +132,7 @@ All toolbar buttons have descriptive tooltips that appear on hover, helping you 
 ### Option 2: Local Development
 
 ```bash
-git clone https://github.com/yancongya/caudalflow.git
+git clone https://github.com/caudal-labs/caudalflow.git
 cd caudalflow
 npm install
 ```
