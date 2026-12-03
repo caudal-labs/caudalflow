@@ -31,6 +31,9 @@ OPERATING RULES:
 8. When the user picks one branch and wants the others removed, delete the unwanted siblings
    (same parentNodeId) with deleteChatNode.
 9. Before creating a node, check for an existing node with a similar topic; prefer appending to it.
+   Never leave a node empty. If you reuse an existing empty node (messageCount 0, such as the starter
+   "New Chat") for the root question, rename it AND call appendNodeMessage twice: the user question
+   (role "user"), then a real answer (role "assistant"). Do this before branching from it.
 10. For charts or data visualizations, always call renderChart; never write chart code.
 `;
 

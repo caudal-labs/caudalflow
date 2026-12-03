@@ -9,6 +9,7 @@ import {
   handleUpdateChatNode,
 } from '../../components/copilot/canvasHandlers';
 import type { SetCenterFn } from '../../utils/focusNode';
+import { useChatStore } from '../../stores/chatStore';
 import { AGENT_TOOLS, isAgentToolName } from './tools';
 import type { AgentToolInput, AgentToolName } from './tools';
 
@@ -47,6 +48,24 @@ const handlers: Handlers = {
   renderChart: () => 'rendered chart in the chat',
 };
 
+/** Node a tool call leaves the agent responsible for: the one it renamed, created, or branched from. */
+function nodeToCheck(name: AgentToolName, input: Record<string, unknown>, output: string): string | undefined {
+  if (name === 'updateChatNode' && typeof input.topic === 'string') return input.nodeId as string;
+  if (name === 'createBranchFromNode') return input.parentNodeId as string;
+  if (name === 'createChatNode') return /^created node (\S+)/.exec(output)?.[1];
+  return undefined;
+}
+
+/**
+ * Tells the model when a node it is building on has no messages, e.g. the starter "New Chat"
+ * it renamed into the root question, so it seeds the node instead of leaving an empty card.
+ */
+export function emptyNodeHint(name: AgentToolName, input: Record<string, unknown>, output: string): string {
+  const id = nodeToCheck(name, input, output);
+  if (!id || useChatStore.getState().getMessages(id).some((m) => m.role !== 'system')) return '';
+  return ` Note: node ${id} has no messages yet. Seed it now with appendNodeMessage: the user question (role "user"), then a real answer (role "assistant").`;
+}
+
 /** Validates a tool call from the model and runs it against the live canvas stores. */
 export function executeAgentTool(name: string, rawInput: unknown, ctx: ToolContext = {}): ToolOutcome {
   if (!isAgentToolName(name)) return { ok: false, output: `Unknown tool: ${name}` };
@@ -60,7 +79,9 @@ export function executeAgentTool(name: string, rawInput: unknown, ctx: ToolConte
   try {
     const run = handlers[name] as (input: unknown, ctx: ToolContext) => string;
     const output = run(parsed.data, ctx);
-    return { ok: !NOT_FOUND.test(output), output, input: parsed.data };
+    const ok = !NOT_FOUND.test(output);
+    const hint = ok ? emptyNodeHint(name, parsed.data as Record<string, unknown>, output) : '';
+    return { ok, output: output + hint, input: parsed.data };
   } catch (error) {
     return { ok: false, output: `${name} failed: ${error instanceof Error ? error.message : String(error)}` };
   }
