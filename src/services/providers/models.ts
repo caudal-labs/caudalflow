@@ -45,7 +45,26 @@ export const MODEL_CATALOG: Record<string, ProviderModels> = {
       { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite' },
     ],
   },
+  deepseek: {
+    defaultModel: 'deepseek-flash',
+    models: [
+      { id: 'deepseek-flash', label: 'DeepSeek V4.1 Flash' },
+      { id: 'deepseek-v4-pro', label: 'DeepSeek V4 Pro' },
+    ],
+  },
+  qwen: {
+    defaultModel: 'qwen3.7-plus',
+    models: [
+      { id: 'qwen3.7-plus', label: 'Qwen3.7 Plus' },
+      { id: 'qwen4-max', label: 'Qwen4 Max' },
+      { id: 'qwen3.8-flash', label: 'Qwen3.8 Flash' },
+    ],
+  },
 };
+
+/** Alibaba Cloud Model Studio regions; API keys only work in the region they were created in. */
+export const QWEN_REGIONS = ['cn', 'intl'] as const;
+export type QwenRegion = (typeof QWEN_REGIONS)[number];
 
 /** Previous built-in defaults, replaced by the current default when settings load. */
 export const RETIRED_DEFAULT_MODELS: Record<string, string[]> = {
@@ -90,9 +109,27 @@ export function anthropicSupportsFallback(model: string): boolean {
 
 export const ANTHROPIC_FALLBACK_BETA = 'server-side-fallback-2026-07-01';
 
-/** `reasoning_effort` for a short utility call (e.g. title generation), if the model takes one. */
-export function utilityReasoningEffort(providerId: string, model: string): string | undefined {
-  if (providerId === 'gemini') return 'low';
-  if (providerId === 'openai' && isOpenAIReasoningModel(model)) return 'low';
-  return undefined;
+/** Name of the output-token limit field in a Chat Completions request. */
+export function tokenLimitField(providerId: string): 'max_tokens' | 'max_completion_tokens' {
+  // DeepSeek documents only `max_tokens`.
+  return providerId === 'deepseek' ? 'max_tokens' : 'max_completion_tokens';
+}
+
+/**
+ * Extra Chat Completions parameters for a short utility call (e.g. title generation):
+ * keep reasoning short, or off where the provider allows it.
+ */
+export function utilityParams(providerId: string, model: string): Record<string, unknown> {
+  switch (providerId) {
+    case 'gemini':
+      return { reasoning_effort: 'low' };
+    case 'openai':
+      return isOpenAIReasoningModel(model) ? { reasoning_effort: 'low' } : {};
+    case 'deepseek':
+      return { reasoning_effort: 'none' };
+    case 'qwen':
+      return /^qwen[34]/.test(model) ? { enable_thinking: false } : {};
+    default:
+      return {};
+  }
 }

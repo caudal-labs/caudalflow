@@ -1,6 +1,6 @@
 import type { LLMProvider, StreamCallbacks } from './types';
 import type { ChatMessage, LLMConfig } from '../../types/chat';
-import { supportsTemperature, utilityReasoningEffort } from './models';
+import { supportsTemperature, tokenLimitField, utilityParams } from './models';
 
 function toOpenAIMessages(messages: ChatMessage[]) {
   return messages.map((m, index) => {
@@ -39,7 +39,8 @@ function toOpenAIMessages(messages: ChatMessage[]) {
 
 /**
  * Chat Completions request body. `temperature` is only sent to models that accept it
- * (reasoning models reject it), and utility calls ask for low reasoning effort.
+ * (reasoning models reject it), the token limit uses the provider's field name, and
+ * utility calls keep reasoning short.
  */
 export function buildChatCompletionsBody(
   providerId: string,
@@ -49,16 +50,15 @@ export function buildChatCompletionsBody(
   const body: Record<string, unknown> = {
     model: config.model,
     messages: toOpenAIMessages(messages),
-    max_completion_tokens: config.maxTokens,
+    [tokenLimitField(providerId)]: config.maxTokens,
     stream: true,
   };
   if (supportsTemperature(providerId, config.model)) {
     body.temperature = config.temperature;
   }
-  const effort = config.purpose === 'utility'
-    ? utilityReasoningEffort(providerId, config.model)
-    : undefined;
-  if (effort) body.reasoning_effort = effort;
+  if (config.purpose === 'utility') {
+    Object.assign(body, utilityParams(providerId, config.model));
+  }
   return body;
 }
 
@@ -84,6 +84,7 @@ export function createChatCompletionsProvider(id: string, name: string): LLMProv
             'Content-Type': 'application/json',
             'x-llm-provider': id,
             'x-api-key': config.apiKey || '',
+            ...(config.region ? { 'x-llm-region': config.region } : {}),
           },
           body: JSON.stringify(body),
           signal,

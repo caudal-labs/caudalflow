@@ -29,4 +29,6 @@ export interface LLMConfig {
   mockDelay: number;
   /** 'utility' marks short internal calls (e.g. title generation): providers use low reasoning effort. */
   purpose?: 'chat' | 'utility';
+  /** Provider region where API keys are regional (Qwen: 'cn' = Beijing, 'intl' = Singapore). */
+  region?: string;
 }

@@ -80,8 +80,12 @@ CaudalFlow 为你提供一个无限画布，每个对话都是一个节点。选
 | **Anthropic** | Claude Opus 5.5（默认）、Sonnet 5.5、Haiku 5.5、Fable 5.2 | 支持 |
 | **OpenAI** | GPT-6.2 Sol（默认）、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna | 支持 |
 | **Google Gemini** | Gemini 4 Hydrogen（默认）、Gemini 4 Neon、Gemini 4 Carbon、Gemini 3.8 Flash | 支持 |
+| **DeepSeek（深度求索）** | DeepSeek V4.1 Flash（默认）、DeepSeek V4 Pro | 支持 |
+| **通义千问 Qwen（阿里云百炼）** | Qwen3.7 Plus（默认）、Qwen4 Max、Qwen3.8 Flash | 支持 |
 | **Custom** | 任何兼容 OpenAI 的服务（Ollama、LM Studio、OpenRouter、vLLM…） | 支持 |
 | **Mock** | 模拟响应 | 内置（用于开发） |
+
+**DeepSeek 和通义千问在中国内地可直接使用。** 使用通义千问时，请在设置中选择地域 — 中国内地（北京）或国际（新加坡）— 与创建阿里云百炼 API Key 时的地域保持一致；API Key 仅在其所属地域有效。如需使用业务空间专属的百炼接入地址，请在 BFF 上设置 `DASHSCOPE_BASE_URL`。
 
 添加新提供商只需四个文件，其余应用零更改 — 参见 [贡献指南](CONTRIBUTING.md)。
 
@@ -153,7 +157,7 @@ npm run dev:ui          # 仅前端
 npm run dev:bff         # BFF 服务器（端口 4000）
 ```
 
-在设置面板中配置 API Key — 无需环境变量！
+在设置面板中配置 API Key — 无需环境变量！也可以选择把密钥放在 BFF 上（在 `apps/agent/.env` 中设置 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY`、`DEEPSEEK_API_KEY`、`DASHSCOPE_API_KEY`）。
 
 > **你的密钥留在你的机器上。** API 密钥存储在浏览器 localStorage 中，直接发送给提供商。
 
@@ -356,6 +360,16 @@ apps/
 ---
 
 ## 更新日志
+
+### 未发布
+
+- **国产大模型** — 支持 DeepSeek（V4.1 Flash、V4 Pro）和阿里云百炼通义千问（Qwen3.7 Plus、Qwen4 Max、Qwen3.8 Flash），可选择北京 / 新加坡地域
+- **画布对话支持 Gemini** — Gemini 4 Hydrogen、Neon、Carbon 和 Gemini 3.8 Flash
+- **模型更新** — 默认模型改为 Claude Opus 5.5、GPT-6.2 Sol 和 Gemini 4 Hydrogen，设置中提供模型建议
+- **系统提示词** — 设置中的全局提示词，以及每个工作区可选的提示词
+- **消息操作** — 每条回复下方的操作按钮，包括「从此消息新开分支」
+- **版本显示** — 在设置中显示应用版本，有新版本时会提示
+- **修复** — 当前 Claude 模型的对话、推理模型和中文界面下的自动标题、GitHub 链接，以及全部 npm 安全公告
 
 ### v2.1.0（最新）
 

@@ -153,6 +153,24 @@ export function SettingsPanel() {
           </div>
         )}
 
+        {/* Region - Qwen keys only work in the region they were created in */}
+        {config.providerId === 'qwen' && (
+          <div>
+            <label className={labelClass}>{t('settings.region')}</label>
+            <select
+              value={config.region ?? 'cn'}
+              onChange={(e) => updateConfig({ region: e.target.value })}
+              className={inputClass}
+            >
+              <option value="cn">{t('settings.regionCn')}</option>
+              <option value="intl">{t('settings.regionIntl')}</option>
+            </select>
+            <p className="text-[10px] text-text-muted mt-1">
+              {t('settings.regionDescription')}
+            </p>
+          </div>
+        )}
+
         {/* Endpoint URL - Show for custom provider */}
         {config.providerId === 'custom' && (
           <div>

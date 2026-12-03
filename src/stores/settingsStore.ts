@@ -8,6 +8,8 @@ const PROVIDER_ENDPOINTS: Record<string, string> = {
   openai: 'https://api.openai.com/v1/chat/completions',
   anthropic: 'https://api.anthropic.com/v1/messages',
   gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+  deepseek: 'https://api.deepseek.com/chat/completions',
+  qwen: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
 };
 
 /** Moves a saved config off a retired built-in default model onto the current default. */
@@ -107,6 +109,10 @@ export const useSettingsStore = create<SettingsState>()(
             if (model) merged.model = model;
             const endpoint = PROVIDER_ENDPOINTS[config.providerId];
             if (endpoint) merged.endpoint = endpoint;
+          }
+          // Model Studio keys are regional: start Chinese-language users on Beijing
+          if (config.providerId === 'qwen' && !config.region && !merged.region) {
+            merged.region = get().language === 'zh' ? 'cn' : 'intl';
           }
         }
 

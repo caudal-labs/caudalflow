@@ -54,6 +54,32 @@ describe('settingsStore', () => {
       );
     });
 
+    it('sets DeepSeek defaults when switching to deepseek provider', () => {
+      useSettingsStore.getState().updateLLMConfig({ providerId: 'deepseek' });
+      const config = useSettingsStore.getState().llmConfig;
+      expect(config.model).toBe('deepseek-flash');
+      expect(config.endpoint).toBe('https://api.deepseek.com/chat/completions');
+    });
+
+    it('starts Qwen on the Beijing region for Chinese-language users', () => {
+      useSettingsStore.setState({ language: 'zh' });
+      useSettingsStore.getState().updateLLMConfig({ providerId: 'qwen' });
+      const config = useSettingsStore.getState().llmConfig;
+      expect(config.model).toBe('qwen3.7-plus');
+      expect(config.region).toBe('cn');
+    });
+
+    it('starts Qwen on the international region otherwise, and keeps a chosen region', () => {
+      useSettingsStore.setState({ language: 'en' });
+      useSettingsStore.getState().updateLLMConfig({ providerId: 'qwen' });
+      expect(useSettingsStore.getState().llmConfig.region).toBe('intl');
+
+      useSettingsStore.getState().updateLLMConfig({ providerId: 'openai' });
+      useSettingsStore.getState().updateLLMConfig({ region: 'cn' });
+      useSettingsStore.getState().updateLLMConfig({ providerId: 'qwen' });
+      expect(useSettingsStore.getState().llmConfig.region).toBe('cn');
+    });
+
     it('clears model and endpoint when switching to custom', () => {
       useSettingsStore.getState().updateLLMConfig({ providerId: 'custom' });
       const config = useSettingsStore.getState().llmConfig;

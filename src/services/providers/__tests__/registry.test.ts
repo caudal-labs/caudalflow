@@ -40,6 +40,8 @@ describe('provider registry', () => {
       expect(ids).toContain('openai');
       expect(ids).toContain('anthropic');
       expect(ids).toContain('gemini');
+      expect(ids).toContain('deepseek');
+      expect(ids).toContain('qwen');
     });
 
     it('every provider has id, name, and streamChat', () => {
