@@ -135,7 +135,12 @@ export function resolveAgentTarget(settings: AgentLLMSettings, requestKey: strin
 
   if (providerId === 'custom') {
     // A server-pinned custom endpoint wins, so a public deployment never fetches user-supplied URLs.
-    const endpoint = env.AGENT_CUSTOM_BASE_URL || settings.endpoint;
+    const pinned = env.AGENT_CUSTOM_BASE_URL;
+    if (!pinned && env.VERCEL) {
+      // On a hosted deployment the BFF would otherwise fetch any URL a visitor types.
+      return { ok: false, code: 'missing_endpoint', message: 'This deployment does not allow custom agent endpoints. The server can pin one with AGENT_CUSTOM_BASE_URL.' };
+    }
+    const endpoint = pinned || settings.endpoint;
     if (!endpoint || !/^https?:\/\//.test(endpoint)) {
       return { ok: false, code: 'missing_endpoint', message: 'Set an http(s) endpoint for the Custom provider in Settings.' };
     }
@@ -147,7 +152,8 @@ export function resolveAgentTarget(settings: AgentLLMSettings, requestKey: strin
         providerId,
         sdk: 'openai-compatible',
         baseURL: env.AGENT_CUSTOM_BASE_URL ? env.AGENT_CUSTOM_BASE_URL.replace(/\/+$/, '') : customBaseUrl(endpoint),
-        apiKey: requestKey || env.AGENT_CUSTOM_API_KEY || undefined,
+        // The server key only ever goes to the server-pinned endpoint, never to a URL from Settings.
+        apiKey: requestKey || (pinned ? env.AGENT_CUSTOM_API_KEY : undefined) || undefined,
         model,
         temperature: temperatureFor(model),
       },

@@ -197,7 +197,7 @@ All optional: keys can be set in Settings instead. The canvas chats and the side
 
 - `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY`, `FIREWORKS_API_KEY` — fallbacks when no key is set in Settings
 - `DASHSCOPE_BASE_URL` — full Qwen chat completions URL, overrides the Beijing/Singapore endpoint picked by the Settings region (e.g. a workspace-specific Model Studio domain)
-- `AGENT_CUSTOM_BASE_URL` / `AGENT_CUSTOM_API_KEY` — pin the Custom provider's endpoint/key for the agent; when set, the endpoint from Settings is ignored (use on public deployments so the BFF never calls user-supplied URLs)
+- `AGENT_CUSTOM_BASE_URL` / `AGENT_CUSTOM_API_KEY` — pin the Custom provider's endpoint/key for the agent; when set, the endpoint from Settings is ignored. `AGENT_CUSTOM_API_KEY` is only used with `AGENT_CUSTOM_BASE_URL` (never sent to an endpoint from Settings). On Vercel (`VERCEL` set) the agent refuses endpoints from Settings unless one is pinned
 - `AGENT_MAX_OUTPUT_TOKENS` — agent output limit per step, default 16000 (not sent for Custom)
 - `PORT` — default 4000
 - `FRONTEND_ORIGIN` — CORS origin, default `http://localhost:5173`

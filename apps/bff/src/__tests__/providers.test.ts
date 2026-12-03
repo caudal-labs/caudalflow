@@ -84,6 +84,14 @@ describe('resolveAgentTarget', () => {
       baseURL: 'http://internal:8000/v1',
       apiKey: 'srv',
     });
+    // Regression: the server's custom key must never be sent to a user-typed endpoint.
+    expect(target({ providerId: 'custom', endpoint: 'https://attacker.example.com', model: 'm' }, undefined, { AGENT_CUSTOM_API_KEY: 'srv' }))
+      .toMatchObject({ baseURL: 'https://attacker.example.com/v1', apiKey: undefined });
+    // Hosted (Vercel) deployments only use a server-pinned custom endpoint.
+    expect(resolveAgentTarget({ providerId: 'custom', endpoint: 'http://169.254.169.254', model: 'm' }, 'k', { VERCEL: '1' }))
+      .toMatchObject({ ok: false, code: 'missing_endpoint' });
+    expect(target({ providerId: 'custom', endpoint: 'https://x.example.com', model: 'm' }, undefined, { ...pinned, VERCEL: '1' }))
+      .toMatchObject({ baseURL: 'http://internal:8000/v1', apiKey: 'srv' });
     expect(resolveAgentTarget({ providerId: 'custom', endpoint: 'file:///etc', model: 'm' }, undefined, {})).toMatchObject({
       ok: false,
       code: 'missing_endpoint',
