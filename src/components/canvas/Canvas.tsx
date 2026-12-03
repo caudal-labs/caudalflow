@@ -17,6 +17,7 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import { ChatNodeComponent } from '../nodes/ChatNode';
 import { TopicEdge } from '../edges/TopicEdge';
 import { CanvasControls } from './CanvasControls';
+import { CanvasSearch } from './CanvasSearch';
 import { AlignmentGuidesOverlay } from './AlignmentGuidesOverlay';
 import { useAlignmentGuides } from '../../hooks/useAlignmentGuides';
 import { SNAP_GRID } from '../../utils/alignmentGuides';
@@ -27,6 +28,7 @@ import { WelcomePopup } from '../ui/WelcomePopup';
 import { calculateMergePosition } from '../../utils/nodeLayout';
 import { getMergeSystemPrompt } from '../../utils/systemPrompts';
 import { streamChat } from '../../services/llm';
+import { useHighlightedNodes } from '../../hooks/useHighlightedNodes';
 import type { ChatNode } from '../../types/flow';
 
 const nodeTypes: NodeTypes = {
@@ -45,6 +47,7 @@ function SelectionHandler({ onSelectionChange }: { onSelectionChange: (params: O
 export function Canvas() {
   const { t } = useTranslation();
   const nodes = useFlowStore((s) => s.nodes);
+  const displayNodes = useHighlightedNodes(nodes);
   const edges = useFlowStore((s) => s.edges);
   const onNodesChange = useFlowStore((s) => s.onNodesChange);
   const onEdgesChange = useFlowStore((s) => s.onEdgesChange);
@@ -285,7 +288,7 @@ export function Canvas() {
       <WorkspaceSelector />
       <div className="flex-1 relative">
         <ReactFlow
-          nodes={nodes}
+          nodes={displayNodes}
           edges={edges}
           onNodesChange={handleNodesChange}
           onEdgesChange={onEdgesChange}
@@ -330,6 +333,7 @@ export function Canvas() {
           )}
         </ReactFlow>
         <CanvasControls />
+        <CanvasSearch />
         <SettingsPanel />
         <WelcomePopup />
         {selectedNodes.length >= 2 && (
