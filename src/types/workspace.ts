@@ -1,5 +1,6 @@
 import type { ChatNode, TopicEdge } from './flow';
 import type { Conversation } from './chat';
+import type { Bookmark } from './bookmark';
 
 export interface WorkspaceMetadata {
   id: string;
@@ -22,4 +23,6 @@ export interface WorkspaceFile {
   type: 'caudalflow-workspace';
   metadata: WorkspaceMetadata;
   data: WorkspaceData;
+  /** Optional so files exported before bookmarks existed still import. */
+  bookmarks?: Bookmark[];
 }

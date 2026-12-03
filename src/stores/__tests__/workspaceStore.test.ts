@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useWorkspaceStore } from '../workspaceStore';
+import { useBookmarkStore } from '../bookmarkStore';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -75,6 +76,17 @@ describe('workspaceStore', () => {
   });
 
   describe('deleteWorkspace', () => {
+    it('drops the deleted workspace’s bookmarks and keeps the others', () => {
+      useBookmarkStore.setState({ bookmarks: [] });
+      const firstId = useWorkspaceStore.getState().createWorkspace('First');
+      const secondId = useWorkspaceStore.getState().createWorkspace('Second');
+      const base = { nodeId: 'n', messageId: 'm', text: 't', nodeTopic: 'x' };
+      useBookmarkStore.getState().addBookmark({ ...base, workspaceId: firstId });
+      const kept = useBookmarkStore.getState().addBookmark({ ...base, workspaceId: secondId });
+      useWorkspaceStore.getState().deleteWorkspace(firstId);
+      expect(useBookmarkStore.getState().bookmarks).toEqual([kept]);
+    });
+
     it('removes a workspace from the list', () => {
       const firstId = useWorkspaceStore.getState().createWorkspace('First');
       useWorkspaceStore.getState().createWorkspace('Second');

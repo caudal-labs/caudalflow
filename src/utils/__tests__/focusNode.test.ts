@@ -25,6 +25,14 @@ describe('focusNode', () => {
     expect(focusNode(id, setCenter)).toBe(true);
     expect(setCenter).toHaveBeenCalledWith(100, 20, { zoom: 0.9, duration: 350 });
   });
+
+  it('falls back to the style size when the node has not been measured', () => {
+    const id = useFlowStore.getState().addChatNode({ x: 100, y: 200 }, { topic: 'T' });
+    const setCenter = vi.fn();
+    expect(focusNode(id, setCenter)).toBe(true);
+    // Default style 400x500 → center = (100 + 200, 200 + 250)
+    expect(setCenter).toHaveBeenCalledWith(300, 450, { zoom: 0.9, duration: 350 });
+  });
 });
 
 describe('focusAndHighlightNode', () => {

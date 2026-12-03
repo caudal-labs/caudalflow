@@ -8,6 +8,7 @@ import { useAutoScroll } from '../../hooks/useAutoScroll';
 import { useTextSelection } from '../../hooks/useTextSelection';
 import { ChatMessage } from './ChatMessage';
 import { SelectionPopup } from './SelectionPopup';
+import { BookmarkSelectionButton } from './BookmarkSelectionButton';
 
 interface ChatMessageListProps {
   nodeId: string;
@@ -90,7 +91,7 @@ export function ChatMessageList({ nodeId, onExplore, onBranchFromMessage }: Chat
       {selection && !popupOpen && (
         <div
           data-selection-popup
-          className="nodrag nopan nowheel absolute z-50"
+          className="nodrag nopan nowheel absolute z-50 flex items-center gap-1.5"
           style={{
             left: selection.x,
             top: selection.y,
@@ -109,6 +110,13 @@ export function ChatMessageList({ nodeId, onExplore, onBranchFromMessage }: Chat
             <GitBranch size={14} />
             <span className="text-xs font-semibold">{t('selection.branch')}</span>
           </button>
+          <BookmarkSelectionButton
+            key={`${selection.x}:${selection.y}:${selection.text}`}
+            nodeId={nodeId}
+            messageId={selection.messageId}
+            selectedText={selection.text}
+            onDone={dismiss}
+          />
         </div>
       )}
       {selection && popupOpen && (
