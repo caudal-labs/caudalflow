@@ -77,9 +77,10 @@ Plug in your preferred AI backend:
 
 | Provider | Models | Status |
 |----------|--------|--------|
-| **Anthropic** | Claude Sonnet, Opus, Haiku | Supported |
-| **OpenAI** | GPT-4o, GPT-4o-mini, o1, etc. | Supported |
-| **Google Gemini** | Gemini models (agent only) | Supported |
+| **Anthropic** | Claude Opus 5.5 (default), Sonnet 5.5, Haiku 5.5, Fable 5.2 | Supported |
+| **OpenAI** | GPT-6.2 Sol (default), GPT-6.2 Astra, GPT-6.1 Terra, GPT-6 Luna | Supported |
+| **Google Gemini** | Gemini 4 Hydrogen (default), Gemini 4 Neon, Gemini 4 Carbon, Gemini 3.8 Flash | Supported |
+| **Custom** | Any OpenAI-compatible server (Ollama, LM Studio, OpenRouter, vLLM…) | Supported |
 | **Mock** | Simulated responses | Built-in (for development) |
 
 Adding a new provider is four files and zero changes to the rest of the app — see the [Contributing Guide](CONTRIBUTING.md).
@@ -251,7 +252,7 @@ Everything persists to localStorage with debounced auto-save.
             │  LangGraph Agent    │
             │  (Python)           │
             │  ┌───────┬────────┐ │
-            │  │Claude │ GPT-4o │ │
+            │  │Claude │ GPT    │ │
             │  │Gemini │  ...   │ │
             │  └───────┴────────┘ │
             └─────────────────────┘

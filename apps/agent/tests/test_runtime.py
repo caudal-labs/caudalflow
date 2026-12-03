@@ -153,3 +153,64 @@ class TestGetLlm:
 
         _, kwargs = MockCls.call_args
         assert kwargs["temperature"] == 0.7
+
+    def test_no_temperature_unless_set(self, monkeypatch):
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+        monkeypatch.delenv("AGENT_TEMPERATURE", raising=False)
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+        from src.runtime import _get_llm
+
+        with patch("langchain_openai.ChatOpenAI", autospec=True) as MockCls:
+            _get_llm()
+
+        _, kwargs = MockCls.call_args
+        assert "temperature" not in kwargs
+
+    def test_openai_defaults(self, monkeypatch):
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+        monkeypatch.delenv("OPENAI_MODEL", raising=False)
+        monkeypatch.delenv("OPENAI_USE_RESPONSES_API", raising=False)
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+        from src.runtime import _get_llm
+
+        with patch("langchain_openai.ChatOpenAI", autospec=True) as MockCls:
+            _get_llm()
+
+        _, kwargs = MockCls.call_args
+        assert kwargs["model"] == "gpt-6.2-sol"
+        assert kwargs["use_responses_api"] is True
+
+    def test_anthropic_defaults(self, monkeypatch):
+        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
+        monkeypatch.delenv("ANTHROPIC_MODEL", raising=False)
+        monkeypatch.delenv("AGENT_TEMPERATURE", raising=False)
+        monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+        from src.runtime import _get_llm
+
+        with patch("langchain_anthropic.ChatAnthropic.__init__", return_value=None) as init:
+            _get_llm()
+
+        _, kwargs = init.call_args
+        assert kwargs["model"] == "claude-opus-5-5"
+        assert kwargs["max_tokens"] == 16000
+        assert "temperature" not in kwargs
+
+    def test_gemini_default_model(self, monkeypatch):
+        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        monkeypatch.delenv("GEMINI_MODEL", raising=False)
+        monkeypatch.setenv("GEMINI_API_KEY", "gemini-test")
+
+        from src.runtime import _get_llm
+
+        with patch("langchain_google_genai.ChatGoogleGenerativeAI", autospec=True) as MockCls:
+            _get_llm()
+
+        _, kwargs = MockCls.call_args
+        assert kwargs["model"] == "gemini-4-hydrogen"
