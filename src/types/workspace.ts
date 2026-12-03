@@ -7,6 +7,8 @@ export interface WorkspaceMetadata {
   createdAt: number;
   updatedAt: number;
   description?: string;
+  /** Optional system prompt applied to every chat in this workspace (after the global one). */
+  systemPrompt?: string;
 }
 
 export interface WorkspaceData {

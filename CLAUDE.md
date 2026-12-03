@@ -134,6 +134,7 @@ Every provider implements `LLMProvider` interface (`services/providers/types.ts`
 - Branching: select text in a conversation, creates child node with parent context; or use the branch button below an assistant reply to branch from that message (`utils/branching.ts`)
 - Merging: Shift+drag to select 2+ nodes, creates merge node synthesizing all parent contexts
 - System prompts built in `utils/systemPrompts.ts` (root, branch, merge)
+- User system prompts (global in Settings, optional per workspace) are appended after the internal one in `services/llm.ts` `streamChat` — chat replies only, not utility calls like `generateTitle`
 - Node positioning calculated in `utils/nodeLayout.ts`
 - Color tags and labels on nodes — palette picker with 8 colors and custom text
 - All workspace data persisted to localStorage with debounced auto-save

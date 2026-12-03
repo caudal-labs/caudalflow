@@ -26,7 +26,10 @@
     "savedToLocalStorage": "Settings are saved to localStorage",
     "version": "Version v{{version}}",
     "updateAvailable": "v{{version}} available",
-    "apiKeyConfigured": "API key is configured on the server (apps/agent/.env)."
+    "apiKeyConfigured": "API key is configured on the server (apps/agent/.env).",
+    "systemPrompt": "Global system prompt",
+    "systemPromptPlaceholder": "e.g. Always answer in English and keep it brief.",
+    "systemPromptDescription": "Sent as a system instruction with every chat reply, in all workspaces. A workspace prompt, if set, is added after it."
   },
   "help": {
     "title": "Quick Guide",
@@ -68,7 +71,10 @@
     "exportWorkspace": "Export Workspace (JSON)",
     "exportMarkdown": "Export as Markdown",
     "importWorkspace": "Import Workspace",
-    "github": "View on GitHub"
+    "github": "View on GitHub",
+    "systemPrompt": "Workspace system prompt",
+    "systemPromptPlaceholder": "e.g. You are helping me research renewable energy policy.",
+    "systemPromptDescription": "Applies only to chats in this workspace, added after the global system prompt from Settings."
   },
   "canvas": {
     "newChat": "New Chat",

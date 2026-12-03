@@ -106,4 +106,11 @@ describe('settingsStore', () => {
       expect(useSettingsStore.getState().showSettings).toBe(false);
     });
   });
+
+  describe('setSystemPrompt', () => {
+    it('updates the global system prompt', () => {
+      useSettingsStore.getState().setSystemPrompt('Be brief.');
+      expect(useSettingsStore.getState().systemPrompt).toBe('Be brief.');
+    });
+  });
 });
