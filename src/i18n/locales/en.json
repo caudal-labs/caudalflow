@@ -24,6 +24,8 @@
     "showSystemPrompts": "Show system prompts",
     "showSystemPromptsDescription": "Show system prompt messages in conversations.",
     "savedToLocalStorage": "Settings are saved to localStorage",
+    "version": "Version v{{version}}",
+    "updateAvailable": "v{{version}} available",
     "apiKeyConfigured": "API key is configured on the server (apps/agent/.env)."
   },
   "help": {
