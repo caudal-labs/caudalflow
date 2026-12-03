@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { listProviders } from '../../services/providers/registry';
 import { fetchModels, testConnection } from '../../services/providers/api';
+import { AppVersion } from './AppVersion';
 
 export function SettingsPanel() {
   const { t } = useTranslation();
@@ -335,6 +336,7 @@ export function SettingsPanel() {
         <p className="text-[10px] text-text-muted text-center">
           {t('settings.savedToLocalStorage')}
         </p>
+        <AppVersion />
       </div>
     </div>
   );

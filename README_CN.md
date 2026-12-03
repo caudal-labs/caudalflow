@@ -132,7 +132,7 @@ CaudalFlow 为你提供一个无限画布，每个对话都是一个节点。选
 ### 方式二：本地开发
 
 ```bash
-git clone https://github.com/yancongya/caudalflow.git
+git clone https://github.com/caudal-labs/caudalflow.git
 cd caudalflow
 npm install
 ```
