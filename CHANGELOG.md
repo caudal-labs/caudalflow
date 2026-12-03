@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-03
+
 ### Added
 
 - **Global search** (#6) — Ctrl/Cmd+F searches every message and node title, highlights matching nodes and steps through them with Enter / Shift+Enter
@@ -109,6 +111,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions CI (lint + test + build on PRs, Node 20/22 matrix)
 - GitHub Actions release workflow with npm Trusted Publishing (OIDC)
 
+[Unreleased]: https://github.com/caudal-labs/caudalflow/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/caudal-labs/caudalflow/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/caudal-labs/caudalflow/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/caudal-labs/caudalflow/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/caudal-labs/caudalflow/releases/tag/v1.0.0

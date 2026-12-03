@@ -220,7 +220,7 @@ Implement the provider in `src/services/providers/`, register it, add its defaul
 
 ## What's new
 
-The next release adds DeepSeek, Qwen, Fireworks AI and Gemini; a copilot that works with every provider; search, bookmarks, snap-to-grid and alignment guides; system prompts; message actions; and the latest Claude, GPT and Gemini models. See the [CHANGELOG](CHANGELOG.md) for the full history.
+**Version 2.1** adds DeepSeek, Qwen, Fireworks AI and Gemini; a copilot that works with every provider; search, bookmarks, snap-to-grid and alignment guides; system prompts; message actions; and the latest Claude, GPT and Gemini models. See the [CHANGELOG](CHANGELOG.md) for the full history.
 
 ## Contributing
 
