@@ -27,7 +27,8 @@ export function BookmarksPanel() {
   );
 
   const handleGoTo = useCallback(
-    (bookmark: Bookmark): boolean => focusAndHighlightNode(bookmark.nodeId, setCenter),
+    (bookmark: Bookmark): boolean =>
+      focusAndHighlightNode(bookmark.nodeId, setCenter, { highlight: 'flash', flashMs: 1600 }),
     [setCenter],
   );
 

@@ -28,6 +28,8 @@ type Theme = 'light' | 'dark' | 'system';
 interface SettingsState {
   llmConfig: LLMConfig;
   showMinimap: boolean;
+  /** Snap dragged nodes to the 20px canvas grid. */
+  snapToGrid: boolean;
   showSystemPrompts: boolean;
   showSettings: boolean;
   welcomeDismissed: boolean;
@@ -38,6 +40,7 @@ interface SettingsState {
   systemPrompt: string;
   updateLLMConfig: (config: Partial<LLMConfig>) => void;
   toggleMinimap: () => void;
+  toggleSnapToGrid: () => void;
   toggleSystemPrompts: () => void;
   toggleSettings: () => void;
   setShowSettings: (show: boolean) => void;
@@ -54,6 +57,7 @@ type PersistedSettings = Pick<
   SettingsState,
   | 'llmConfig'
   | 'showMinimap'
+  | 'snapToGrid'
   | 'showSystemPrompts'
   | 'welcomeDismissed'
   | 'language'
@@ -88,6 +92,7 @@ export const useSettingsStore = create<SettingsState>()(
         mockDelay: 30,
       },
       showMinimap: true,
+      snapToGrid: false,
       showSystemPrompts: false,
       showSettings: false,
       welcomeDismissed: false,
@@ -121,6 +126,8 @@ export const useSettingsStore = create<SettingsState>()(
       },
 
       toggleMinimap: () => set({ showMinimap: !get().showMinimap }),
+
+      toggleSnapToGrid: () => set({ snapToGrid: !get().snapToGrid }),
 
       toggleSystemPrompts: () => set({ showSystemPrompts: !get().showSystemPrompts }),
 
@@ -159,6 +166,7 @@ export const useSettingsStore = create<SettingsState>()(
       partialize: (state): PersistedSettings => ({
         llmConfig: state.llmConfig,
         showMinimap: state.showMinimap,
+        snapToGrid: state.snapToGrid,
         showSystemPrompts: state.showSystemPrompts,
         welcomeDismissed: state.welcomeDismissed,
         language: state.language,

@@ -51,7 +51,9 @@
       "mergeNodes": "合并节点",
       "mergeNodesDescription": "多选 2+ 个节点 → 在弹出窗口中输入操作，如\"比较这些\"",
       "maximizeNode": "最大化节点",
-      "maximizeNodeDescription": "点击节点标题栏上的最大化按钮以填充视口"
+      "maximizeNodeDescription": "点击节点标题栏上的最大化按钮以填充视口",
+      "searchCanvas": "搜索对话",
+      "searchCanvasDescription": "按 Ctrl/Cmd+F 在所有节点中查找文本；Enter / Shift+Enter 在匹配项之间跳转"
     },
     "tips": {
       "title": "提示",
@@ -86,12 +88,23 @@
     "zoomOut": "缩小",
     "fitView": "适应视图",
     "autoArrange": "自动排列节点",
+    "snapToGrid": "对齐网格",
+    "snapToGridOn": "对齐网格：开",
+    "snapToGridOff": "对齐网格：关",
     "toggleMinimap": "切换小地图",
     "toggleCollapse": "切换全部折叠",
     "settings": "设置",
     "help": "帮助和快捷键",
     "selectMode": "选择模式 - 点击选择节点",
     "dragMode": "拖拽模式 - 拖拽移动画布"
+  },
+  "search": {
+    "placeholder": "搜索所有对话…",
+    "counter": "第 {{current}} / {{total}} 个",
+    "noResults": "无结果",
+    "previous": "上一个匹配 (Shift+Enter)",
+    "next": "下一个匹配 (Enter)",
+    "close": "关闭搜索 (Esc)"
   },
   "merge": {
     "mergeNodes": "合并 {{count}} 个节点",

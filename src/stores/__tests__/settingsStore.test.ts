@@ -1,4 +1,19 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+// Minimal window with an in-memory localStorage so the persist middleware is active
+// in the node test environment (zustand's default storage reads window.localStorage).
+const savedSettings = vi.hoisted(() => {
+  const data = new Map<string, string>();
+  (globalThis as { window?: unknown }).window = {
+    localStorage: {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => void data.set(key, value),
+      removeItem: (key: string) => void data.delete(key),
+    },
+    matchMedia: () => ({ matches: false, addEventListener: () => {} }),
+  };
+  return data;
+});
 import { migrateLLMConfig, useSettingsStore } from '../settingsStore';
 
 const INITIAL_CONFIG = {
@@ -16,6 +31,7 @@ beforeEach(() => {
   useSettingsStore.setState({
     llmConfig: { ...INITIAL_CONFIG },
     showMinimap: true,
+    snapToGrid: false,
     showSystemPrompts: false,
     showSettings: false,
   });
@@ -126,6 +142,35 @@ describe('settingsStore', () => {
       useSettingsStore.getState().toggleMinimap(); // true → false
       useSettingsStore.getState().toggleMinimap(); // false → true
       expect(useSettingsStore.getState().showMinimap).toBe(true);
+    });
+  });
+
+  describe('snapToGrid', () => {
+    it('is off by default and toggles on and off', () => {
+      expect(useSettingsStore.getState().snapToGrid).toBe(false);
+      useSettingsStore.getState().toggleSnapToGrid();
+      expect(useSettingsStore.getState().snapToGrid).toBe(true);
+      useSettingsStore.getState().toggleSnapToGrid();
+      expect(useSettingsStore.getState().snapToGrid).toBe(false);
+    });
+
+    it('is included in the persisted settings', () => {
+      useSettingsStore.getState().toggleSnapToGrid();
+      const persisted = useSettingsStore.persist.getOptions().partialize?.(useSettingsStore.getState());
+      expect(persisted).toMatchObject({ snapToGrid: true });
+    });
+
+    it('keeps the default when rehydrating settings saved before the field existed', async () => {
+      savedSettings.set(
+        'caudalflow-settings',
+        JSON.stringify({
+          state: { llmConfig: { ...INITIAL_CONFIG }, showMinimap: false },
+          version: 1,
+        })
+      );
+      await useSettingsStore.persist.rehydrate();
+      expect(useSettingsStore.getState().showMinimap).toBe(false);
+      expect(useSettingsStore.getState().snapToGrid).toBe(false);
     });
   });
 

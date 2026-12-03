@@ -113,6 +113,27 @@ html, body, #root {
   transition: transform 300ms ease-out;
 }
 
+/* Transient node highlight (canvas search, jump-to-node) — see utils/nodeHighlight.ts */
+.react-flow__node.cf-node-match,
+.react-flow__node.cf-node-focused,
+.react-flow__node.cf-node-dimmed {
+  transition: opacity 150ms ease-out, filter 150ms ease-out;
+}
+
+.react-flow__node.cf-node-match {
+  filter: drop-shadow(0 0 3px var(--accent-500)) drop-shadow(0 0 3px var(--accent-500));
+}
+
+.react-flow__node.cf-node-focused {
+  filter: drop-shadow(0 0 2px var(--accent-400)) drop-shadow(0 0 10px var(--accent-500))
+    drop-shadow(0 0 10px var(--accent-500));
+  z-index: 1000 !important;
+}
+
+.react-flow__node.cf-node-dimmed {
+  opacity: 0.25;
+}
+
 .react-flow__node .select-text,
 .react-flow__node .select-text * {
   user-select: text;
@@ -139,15 +160,4 @@ html, body, #root {
 
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--text-muted);
-}
-
-/* Brief pulse on a node after navigating to it (e.g. from a bookmark) */
-@keyframes node-highlight-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 transparent; }
-  50% { box-shadow: 0 0 0 4px var(--accent-500); }
-}
-
-.node-highlight {
-  border-color: var(--accent-500) !important;
-  animation: node-highlight-pulse 0.8s ease-in-out 2;
 }

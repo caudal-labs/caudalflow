@@ -6,7 +6,6 @@ import { Maximize2, X, ChevronRight } from 'lucide-react';
 import type { ChatNode } from '../../types/flow';
 import { useChatStore } from '../../stores/chatStore';
 import { useFlowStore } from '../../stores/flowStore';
-import { useHighlightStore } from '../../stores/highlightStore';
 import { useNodeCopilotChat } from '../../hooks/useNodeCopilotChat';
 import { streamChat } from '../../services/llm';
 import { createBranchFromMessage, createBranchNode } from '../../utils/branching';
@@ -31,7 +30,6 @@ export function ChatNodeComponent({ id, data, selected }: NodeProps<ChatNode>) {
   const [isPanning, setIsPanning] = useState(false);
   const { sendMessage, cancelStream } = useNodeCopilotChat(id, topic, parentNodeId, branchText, parentNodeIds as string[] | undefined, mergeAction as string | undefined);
   const { getViewport, setViewport } = useReactFlow();
-  const highlightClass = useHighlightStore((s) => s.highlightedNodeId === id) ? 'node-highlight' : '';
 
   // Listen for space key and delete key
   useEffect(() => {
@@ -364,7 +362,7 @@ export function ChatNodeComponent({ id, data, selected }: NodeProps<ChatNode>) {
       <div
         className={`relative flex items-center gap-2 bg-surface-900 border rounded-full shadow-lg shadow-black/30 px-3 py-1.5 cursor-grab active:cursor-grabbing ${
           selected ? 'border-accent-500/60' : 'border-border'
-        } ${highlightClass} transition-colors`}
+        } transition-colors`}
         onDoubleClick={handleRestore}
       >
         <Handle
@@ -418,7 +416,7 @@ export function ChatNodeComponent({ id, data, selected }: NodeProps<ChatNode>) {
       <div
         className={`relative flex flex-col bg-surface-900 border rounded-lg shadow-lg shadow-black/30 w-[140px] cursor-grab active:cursor-grabbing ${
           selected ? 'border-accent-500/60' : 'border-border'
-        } ${highlightClass} transition-colors`}
+        } transition-colors`}
       >
         <Handle
           type="target"
@@ -500,7 +498,7 @@ export function ChatNodeComponent({ id, data, selected }: NodeProps<ChatNode>) {
         selected
           ? 'border-accent-500/60'
           : 'border-border'
-      } ${highlightClass} transition-colors`}
+      } transition-colors`}
     >
       <NodeResizer
         minWidth={320}

@@ -5,7 +5,7 @@ import { getBranchSystemPrompt, getMergeSystemPrompt } from '../../utils/systemP
 import type { ChatNode } from '../../types/flow';
 import type { MessageRole } from '../../types/chat';
 
-// Pan/highlight logic is shared with the UI (bookmarks) and lives in utils/focusNode.
+// Pan/highlight helpers live in utils/focusNode so canvas features can share them.
 export { focusNode, numberStyleValue } from '../../utils/focusNode';
 
 export function createNodeAtEnd(topic: string): string {

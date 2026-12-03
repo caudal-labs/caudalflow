@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { MousePointer2, GitBranch, BoxSelect, Maximize2, Plus, Move } from 'lucide-react';
+import { MousePointer2, GitBranch, BoxSelect, Maximize2, Plus, Move, Search } from 'lucide-react';
 
 export function HelpGuidePanel() {
   const { t } = useTranslation();
@@ -12,6 +12,7 @@ export function HelpGuidePanel() {
     { icon: BoxSelect, label: t('help.shortcuts.multiSelectNodes'), description: t('help.shortcuts.multiSelectNodesDescription') },
     { icon: GitBranch, label: t('help.shortcuts.mergeNodes'), description: t('help.shortcuts.mergeNodesDescription') },
     { icon: Maximize2, label: t('help.shortcuts.maximizeNode'), description: t('help.shortcuts.maximizeNodeDescription') },
+    { icon: Search, label: t('help.shortcuts.searchCanvas'), description: t('help.shortcuts.searchCanvasDescription') },
   ];
 
   const tips = [
