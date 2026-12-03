@@ -25,7 +25,7 @@
 <p align="center">
   <a href="docs/media/caudalflow-demo.mp4"><img src="docs/media/caudalflow-demo.gif" width="800" alt="CaudalFlow 演示：分支、并行探索、合并"></a>
   <br>
-  <a href="docs/media/caudalflow-demo.mp4"><strong>▶ 观看完整演示（1:27）</strong></a>
+  <a href="docs/media/caudalflow-demo.mp4"><strong>▶ 观看完整演示（1:30）</strong></a>
 </p>
 
 ---
