@@ -16,6 +16,7 @@ import {
 import { useSettingsStore } from '../../stores/settingsStore';
 import { HelpGuidePanel } from '../ui/HelpGuide';
 import { Tooltip } from '../ui/Tooltip';
+import { SnapToGridToggle } from './SnapToGridToggle';
 import { calculateAutoLayoutPositions } from '../../utils/nodeLayout';
 import { useFlowStore } from '../../stores/flowStore';
 
@@ -125,6 +126,7 @@ export function CanvasControls() {
             <Network size={18} />
           </button>
         </Tooltip>
+        <SnapToGridToggle className={btnClass} />
         <div className="h-px bg-border my-0.5" />
         <Tooltip content={t(`settings.theme${theme.charAt(0).toUpperCase() + theme.slice(1)}`)}>
           <button onClick={handleThemeToggle} className={btnClass}>

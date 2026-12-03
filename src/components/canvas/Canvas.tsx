@@ -18,6 +18,9 @@ import { ChatNodeComponent } from '../nodes/ChatNode';
 import { TopicEdge } from '../edges/TopicEdge';
 import { CanvasControls } from './CanvasControls';
 import { CanvasSearch } from './CanvasSearch';
+import { AlignmentGuidesOverlay } from './AlignmentGuidesOverlay';
+import { useAlignmentGuides } from '../../hooks/useAlignmentGuides';
+import { SNAP_GRID } from '../../utils/alignmentGuides';
 import { SettingsPanel } from '../ui/SettingsPanel';
 import { WorkspaceSelector } from '../ui/WorkspaceSelector';
 import { MergeSelectionPopup } from './MergeSelectionPopup';
@@ -49,6 +52,8 @@ export function Canvas() {
   const onNodesChange = useFlowStore((s) => s.onNodesChange);
   const onEdgesChange = useFlowStore((s) => s.onEdgesChange);
   const showMinimap = useSettingsStore((s) => s.showMinimap);
+  const snapToGrid = useSettingsStore((s) => s.snapToGrid);
+  const { handleNodesChange, guides } = useAlignmentGuides(onNodesChange);
   const [selectedNodes, setSelectedNodes] = useState<ChatNode[]>([]);
   const [spacePressed, setSpacePressed] = useState(false);
 
@@ -285,7 +290,7 @@ export function Canvas() {
         <ReactFlow
           nodes={displayNodes}
           edges={edges}
-          onNodesChange={onNodesChange}
+          onNodesChange={handleNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={handleConnect}
           onConnectEnd={handleConnectEnd}
@@ -306,8 +311,11 @@ export function Canvas() {
           panOnScroll={spacePressed}
           nodesDraggable={!spacePressed}
           elementsSelectable={true}
+          snapToGrid={snapToGrid}
+          snapGrid={SNAP_GRID}
         >
           <SelectionHandler onSelectionChange={handleSelectionChange} />
+          <AlignmentGuidesOverlay guides={guides} />
           <Background
             variant={BackgroundVariant.Dots}
             gap={20}
