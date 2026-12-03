@@ -25,7 +25,7 @@
 <p align="center">
   <a href="docs/media/caudalflow-demo.mp4"><img src="docs/media/caudalflow-demo.gif" width="800" alt="CaudalFlow demo: branch, explore in parallel, merge"></a>
   <br>
-  <a href="docs/media/caudalflow-demo.mp4"><strong>▶ Watch the full demo (1:30)</strong></a>
+  <a href="docs/media/caudalflow-demo.mp4"><strong>▶ Watch the full demo (1:35)</strong></a>
 </p>
 
 ---
