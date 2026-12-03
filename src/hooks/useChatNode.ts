@@ -2,6 +2,7 @@ import { useCallback, useRef } from 'react';
 import { useChatStore } from '../stores/chatStore';
 import { streamChat } from '../services/llm';
 import { getRootSystemPrompt, getBranchSystemPrompt, getMergeSystemPrompt } from '../utils/systemPrompts';
+import { getBranchParentMessages } from '../utils/branching';
 import { useFlowStore } from '../stores/flowStore';
 import type { ChatMessage } from '../types/chat';
 import { validateImage, fileToBase64 } from '../utils/image';
@@ -36,10 +37,10 @@ export function useChatNode(nodeId: string, topic: string, parentNodeId?: string
           .filter((p) => p !== null);
         systemPrompt = getMergeSystemPrompt(parents, mergeAction);
       } else if (parentNodeId && branchText) {
-        const parentMessages = useChatStore
+        const anchorMessageId = useFlowStore
           .getState()
-          .getMessages(parentNodeId)
-          .map((m) => ({ role: m.role, content: m.content }));
+          .nodes.find((n) => n.id === nodeId)?.data.branchFromMessageId;
+        const parentMessages = getBranchParentMessages(parentNodeId, anchorMessageId);
         const parentTopic =
           parentMessages.find((m) => m.role === 'user')?.content ?? topic;
         systemPrompt = getBranchSystemPrompt(parentTopic, parentMessages);

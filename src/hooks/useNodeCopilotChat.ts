@@ -3,6 +3,7 @@ import { useChatStore } from '../stores/chatStore';
 import { useFlowStore } from '../stores/flowStore';
 import { streamChat, generateTitle } from '../services/llm';
 import { getRootSystemPrompt, getBranchSystemPrompt, getMergeSystemPrompt } from '../utils/systemPrompts';
+import { getBranchParentMessages } from '../utils/branching';
 import type { ChatMessage } from '../types/chat';
 import { validateImage, fileToBase64 } from '../utils/image';
 import { isDefaultTopic } from '../utils/defaultTopic';
@@ -52,10 +53,10 @@ export function useNodeCopilotChat(
           .filter((p) => p !== null);
         systemPrompt = getMergeSystemPrompt(parents, mergeAction);
       } else if (parentNodeId && branchText) {
-        const parentMessages = useChatStore
+        const anchorMessageId = useFlowStore
           .getState()
-          .getMessages(parentNodeId)
-          .map((m) => ({ role: m.role, content: m.content }));
+          .nodes.find((n) => n.id === nodeId)?.data.branchFromMessageId;
+        const parentMessages = getBranchParentMessages(parentNodeId, anchorMessageId);
         const parentTopic =
           parentMessages.find((m) => m.role === 'user')?.content ?? topic;
         systemPrompt = getBranchSystemPrompt(parentTopic, parentMessages);

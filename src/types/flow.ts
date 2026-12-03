@@ -5,6 +5,8 @@ export interface ChatNodeData {
   parentNodeId?: string;
   parentNodeIds?: string[];
   branchText?: string;
+  /** Set on nodes branched from a whole assistant message: that message's id in the parent. */
+  branchFromMessageId?: string;
   mergeAction?: string;
   collapsed?: boolean;
   minimized?: boolean;

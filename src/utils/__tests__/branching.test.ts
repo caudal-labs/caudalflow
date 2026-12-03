@@ -1,7 +1,12 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useFlowStore } from '../../stores/flowStore';
 import { useChatStore } from '../../stores/chatStore';
-import { createBranchFromMessage, createBranchNode, messageBranchLabel } from '../branching';
+import {
+  createBranchFromMessage,
+  createBranchNode,
+  getBranchParentMessages,
+  messageBranchLabel,
+} from '../branching';
 
 beforeEach(() => {
   useFlowStore.setState({ nodes: [], edges: [] });
@@ -40,6 +45,17 @@ describe('createBranchNode', () => {
     expect(messages[0].content).toContain('What is ownership?');
   });
 
+  it('does not anchor selection branches and uses the whole parent conversation', () => {
+    const { parentId } = seedParent();
+
+    const childId = createBranchNode(parentId, 'ownership');
+
+    const child = useFlowStore.getState().nodes.find((n) => n.id === childId)!;
+    expect('branchFromMessageId' in child.data).toBe(false);
+    const systemPrompt = useChatStore.getState().getMessages(childId!)[0].content;
+    expect(systemPrompt).toContain('And borrowing?');
+  });
+
   it('returns null when the parent does not exist', () => {
     expect(createBranchNode('missing', 'x')).toBeNull();
     expect(useFlowStore.getState().nodes).toHaveLength(0);
@@ -73,6 +89,29 @@ describe('createBranchFromMessage', () => {
     expect(useChatStore.getState().conversations[childId!].isStreaming).toBe(false);
   });
 
+  it('anchors the branch to the message so later parent questions stay out of its topic hint', () => {
+    const { parentId, ids } = seedParent();
+
+    const childId = createBranchFromMessage(parentId, ids[1]);
+
+    const child = useFlowStore.getState().nodes.find((n) => n.id === childId)!;
+    expect(child.data.branchFromMessageId).toBe(ids[1]);
+    const systemPrompt = useChatStore.getState().getMessages(childId!)[0].content;
+    expect(systemPrompt).toContain('What is ownership?');
+    expect(systemPrompt).not.toContain('And borrowing?');
+  });
+
+  it('keeps the anchor through a save/load (JSON) round trip', () => {
+    const { parentId, ids } = seedParent();
+    const childId = createBranchFromMessage(parentId, ids[1]);
+
+    const restored = JSON.parse(JSON.stringify(useFlowStore.getState().nodes));
+    useFlowStore.getState().setNodes(restored);
+
+    const child = useFlowStore.getState().nodes.find((n) => n.id === childId)!;
+    expect(child.data.branchFromMessageId).toBe(ids[1]);
+  });
+
   it('uses the nearest preceding user message as the seeded question', () => {
     const { parentId, ids } = seedParent();
 
@@ -104,6 +143,29 @@ describe('createBranchFromMessage', () => {
     expect(createBranchFromMessage(parentId, 'nope')).toBeNull();
     expect(createBranchFromMessage('missing', ids[1])).toBeNull();
     expect(useFlowStore.getState().nodes).toHaveLength(1);
+  });
+});
+
+describe('getBranchParentMessages', () => {
+  it('cuts the parent conversation after the anchored message', () => {
+    const { parentId, ids } = seedParent();
+
+    expect(getBranchParentMessages(parentId, ids[1]).map((m) => m.content)).toEqual([
+      'What is ownership?',
+      'Ownership is **how Rust manages memory** without a GC.',
+    ]);
+  });
+
+  it('falls back to all parent messages when the anchor is missing from the parent', () => {
+    const { parentId } = seedParent();
+
+    expect(getBranchParentMessages(parentId, 'deleted-message')).toHaveLength(4);
+  });
+
+  it('returns all parent messages when there is no anchor (selection branches, old saved nodes)', () => {
+    const { parentId } = seedParent();
+
+    expect(getBranchParentMessages(parentId)).toHaveLength(4);
   });
 });
 
