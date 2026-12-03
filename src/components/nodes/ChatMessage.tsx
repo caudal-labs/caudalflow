@@ -1,14 +1,20 @@
-import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useEffect, useState, type ReactNode } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
-import { Check, Copy } from 'lucide-react';
 import type { ChatMessage as ChatMessageType } from '../../types/chat';
+import { MessageActions } from './MessageActions';
 
 interface ChatMessageProps {
   message: ChatMessageType;
   exploredTexts: string[];
+  /** Hide the action row (e.g. while this message is still streaming). */
+  hideActions?: boolean;
+  /** Keep the action row visible instead of revealing it on hover. */
+  actionsAlwaysVisible?: boolean;
+  /** Branch a new conversation from this message (assistant messages only). */
+  onBranch?: (messageId: string) => void;
 }
 
 function highlightExplored(children: ReactNode, texts: string[]): ReactNode {
@@ -61,36 +67,13 @@ function splitAndHighlight(text: string, texts: string[]): ReactNode {
 export const ChatMessage = memo(function ChatMessage({
   message,
   exploredTexts,
+  hideActions = false,
+  actionsAlwaysVisible = false,
+  onBranch,
 }: ChatMessageProps) {
   const isUser = message.role === 'user';
   const isSystem = message.role === 'system';
-  const [copied, setCopied] = useState(false);
   const [lightbox, setLightbox] = useState<string | null>(null);
-  const resetTimeoutRef = useRef<number | null>(null);
-
-  const handleCopy = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(message.content || '');
-      setCopied(true);
-      if (resetTimeoutRef.current !== null) {
-        window.clearTimeout(resetTimeoutRef.current);
-      }
-      resetTimeoutRef.current = window.setTimeout(() => {
-        setCopied(false);
-        resetTimeoutRef.current = null;
-      }, 1500);
-    } catch (error) {
-      console.error('Failed to copy message content', error);
-    }
-  }, [message.content]);
-
-  useEffect(() => {
-    return () => {
-      if (resetTimeoutRef.current !== null) {
-        window.clearTimeout(resetTimeoutRef.current);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -117,26 +100,17 @@ export const ChatMessage = memo(function ChatMessage({
 
   return (
     <div
-      className={`px-3 py-2 ${
-        isUser ? 'flex justify-end' : ''
+      className={`group px-3 py-2 ${
+        isUser ? 'flex flex-col items-end' : ''
       }`}
     >
       <div
-        className={`relative group text-sm leading-relaxed ${
+        className={`text-sm leading-relaxed ${
           isUser
-            ? 'bg-accent-600 text-white rounded-2xl rounded-br-md px-3 py-2 pr-7 max-w-[85%] inline-block'
-            : 'text-text-primary prose-invert prose-sm max-w-none pr-7'
+            ? 'bg-accent-600 text-white rounded-2xl rounded-br-md px-3 py-2 max-w-[85%] inline-block'
+            : 'text-text-primary prose-invert prose-sm max-w-none'
         }`}
       >
-        <button
-          type="button"
-          aria-label={copied ? 'Copied message' : 'Copy message'}
-          data-state={copied ? 'copied' : 'idle'}
-          onClick={handleCopy}
-          className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity text-text-muted hover:text-text-primary"
-        >
-          {copied ? <Check size={14} /> : <Copy size={14} />}
-        </button>
         {isUser ? (
             <div className="flex flex-col gap-2">
               {message?.images?.map((img, i) => {
@@ -264,6 +238,15 @@ export const ChatMessage = memo(function ChatMessage({
           </Markdown>
         )}
       </div>
+
+      {!hideActions && message.content && (
+        <MessageActions
+          content={message.content}
+          align={isUser ? 'end' : 'start'}
+          alwaysVisible={!isUser && actionsAlwaysVisible}
+          onBranch={!isUser && onBranch ? () => onBranch(message.id) : undefined}
+        />
+      )}
 
       {lightbox && (
         <div

@@ -101,7 +101,10 @@
     "askSomething": "Ask something...",
     "askQuestionToStart": "Ask a question to start exploring",
     "attachImage": "Attach image",
-    "imagesNotSupported": "Images not supported by provider"
+    "imagesNotSupported": "Images not supported by provider",
+    "copyMessage": "Copy message",
+    "copiedMessage": "Copied",
+    "branchFromMessage": "Branch from this message"
   },
   "node": {
     "expand": "Expand",
