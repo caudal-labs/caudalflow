@@ -70,14 +70,26 @@ def merge_system_messages(messages: list) -> list:
     return other
 
 
+def _temperature_kwargs() -> dict:
+    """Sampling temperature, only when AGENT_TEMPERATURE is set.
+
+    Current Claude models and OpenAI reasoning models reject sampling parameters,
+    so nothing is sent unless the user opts in for a model that accepts it.
+    """
+    value = os.getenv("AGENT_TEMPERATURE")
+    return {"temperature": float(value)} if value else {}
+
+
 def _get_llm():
     openai_key = os.getenv("OPENAI_API_KEY")
     if openai_key:
         from langchain_openai import ChatOpenAI
 
+        # GPT-6 models need the Responses API for tool calling.
         return ChatOpenAI(
-            model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-            temperature=float(os.getenv("AGENT_TEMPERATURE", "0")),
+            model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
+            use_responses_api=os.getenv("OPENAI_USE_RESPONSES_API", "1") != "0",
+            **_temperature_kwargs(),
         )
 
     anthropic_key = os.getenv("ANTHROPIC_API_KEY")
@@ -92,18 +104,21 @@ def _get_llm():
                     merge_system_messages(messages), **kwargs
                 )
 
+        # Thinking is always on for current Claude models and counts against
+        # max_tokens, so leave room for it on tool-calling turns.
         return _SystemMergingAnthropic(
-            model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514"),
-            temperature=float(os.getenv("AGENT_TEMPERATURE", "0")),
+            model=os.getenv("ANTHROPIC_MODEL", "claude-opus-5-5"),
+            max_tokens=int(os.getenv("ANTHROPIC_MAX_TOKENS", "16000")),
+            **_temperature_kwargs(),
         )
 
     from langchain_google_genai import ChatGoogleGenerativeAI
 
     api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "stub"
     return ChatGoogleGenerativeAI(
-        model=os.getenv("GEMINI_MODEL", "gemini-2.0-flash"),
-        temperature=float(os.getenv("AGENT_TEMPERATURE", "0")),
+        model=os.getenv("GEMINI_MODEL", "gemini-4-hydrogen"),
         api_key=api_key,
+        **_temperature_kwargs(),
     )
 
 

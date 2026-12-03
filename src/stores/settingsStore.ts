@@ -2,6 +2,23 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import i18n from '../i18n';
 import type { LLMConfig } from '../types/chat';
+import { getDefaultModel, RETIRED_DEFAULT_MODELS } from '../services/providers/models';
+
+const PROVIDER_ENDPOINTS: Record<string, string> = {
+  openai: 'https://api.openai.com/v1/chat/completions',
+  anthropic: 'https://api.anthropic.com/v1/messages',
+  gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+};
+
+/** Moves a saved config off a retired built-in default model onto the current default. */
+export function migrateLLMConfig(config: LLMConfig): LLMConfig {
+  const retired = RETIRED_DEFAULT_MODELS[config.providerId] ?? [];
+  const current = getDefaultModel(config.providerId);
+  if (current && retired.includes(config.model)) {
+    return { ...config, model: current };
+  }
+  return config;
+}
 
 type Theme = 'light' | 'dark' | 'system';
 
@@ -29,6 +46,19 @@ interface SettingsState {
   setSystemPrompt: (prompt: string) => void;
 }
 
+/** The part of the settings saved to localStorage. */
+type PersistedSettings = Pick<
+  SettingsState,
+  | 'llmConfig'
+  | 'showMinimap'
+  | 'showSystemPrompts'
+  | 'welcomeDismissed'
+  | 'language'
+  | 'theme'
+  | 'selectMode'
+  | 'systemPrompt'
+>;
+
 function getSystemTheme(): 'light' | 'dark' {
   if (typeof window !== 'undefined' && window.matchMedia) {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -49,7 +79,7 @@ export const useSettingsStore = create<SettingsState>()(
         providerName: 'Mock',
         endpoint: 'https://api.openai.com/v1/chat/completions',
         apiKey: '',
-        model: 'gpt-4o-mini',
+        model: getDefaultModel('openai') ?? '',
         temperature: 0.7,
         maxTokens: 2048,
         mockDelay: 30,
@@ -69,15 +99,14 @@ export const useSettingsStore = create<SettingsState>()(
 
         // When switching providers, set sensible defaults for endpoint and model
         if (config.providerId && config.providerId !== current.providerId) {
-          const defaults: Record<string, { model: string; endpoint?: string }> = {
-            openai: { model: 'gpt-4o-mini', endpoint: 'https://api.openai.com/v1/chat/completions' },
-            anthropic: { model: 'claude-sonnet-4-5-20250929', endpoint: 'https://api.anthropic.com/v1/messages' },
-            custom: { model: '', endpoint: '' },
-          };
-          const d = defaults[config.providerId];
-          if (d) {
-            merged.model = d.model;
-            if (d.endpoint) merged.endpoint = d.endpoint;
+          if (config.providerId === 'custom') {
+            merged.model = '';
+            merged.endpoint = '';
+          } else {
+            const model = getDefaultModel(config.providerId);
+            if (model) merged.model = model;
+            const endpoint = PROVIDER_ENDPOINTS[config.providerId];
+            if (endpoint) merged.endpoint = endpoint;
           }
         }
 
@@ -112,7 +141,15 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'caudalflow-settings',
-      partialize: (state) => ({
+      version: 1,
+      migrate: (persisted, version) => {
+        const state = persisted as PersistedSettings;
+        if (version < 1 && state.llmConfig) {
+          return { ...state, llmConfig: migrateLLMConfig(state.llmConfig) };
+        }
+        return state;
+      },
+      partialize: (state): PersistedSettings => ({
         llmConfig: state.llmConfig,
         showMinimap: state.showMinimap,
         showSystemPrompts: state.showSystemPrompts,

@@ -144,6 +144,17 @@ describe('generateTitle (internal utility call)', () => {
     expect(body.system).not.toContain('GLOBAL');
     expect(body.system).not.toContain('WORKSPACE');
   });
+
+  it('leaves room for reasoning and asks for low effort', async () => {
+    useSettingsStore.setState({
+      llmConfig: { ...useSettingsStore.getState().llmConfig, providerId: 'anthropic', model: 'claude-opus-5-5' },
+    });
+    generateTitle('Hello', 'Hi there', () => {});
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.max_tokens).toBe(1024);
+    expect(body.output_config).toEqual({ effort: 'low' });
+  });
 });
 
 describe('persisted data saved before system prompts existed', () => {

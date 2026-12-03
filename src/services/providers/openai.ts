@@ -1,5 +1,6 @@
 import type { LLMProvider, StreamCallbacks } from './types';
 import type { ChatMessage, LLMConfig } from '../../types/chat';
+import { supportsTemperature, utilityReasoningEffort } from './models';
 
 function toOpenAIMessages(messages: ChatMessage[]) {
   return messages.map((m, index) => {
@@ -36,81 +37,105 @@ function toOpenAIMessages(messages: ChatMessage[]) {
   });
 }
 
-export const OpenAIProvider: LLMProvider = {
-  id: 'openai',
-  name: 'OpenAI',
-  supportsVision: true,
+/**
+ * Chat Completions request body. `temperature` is only sent to models that accept it
+ * (reasoning models reject it), and utility calls ask for low reasoning effort.
+ */
+export function buildChatCompletionsBody(
+  providerId: string,
+  messages: ChatMessage[],
+  config: LLMConfig
+): Record<string, unknown> {
+  const body: Record<string, unknown> = {
+    model: config.model,
+    messages: toOpenAIMessages(messages),
+    max_completion_tokens: config.maxTokens,
+    stream: true,
+  };
+  if (supportsTemperature(providerId, config.model)) {
+    body.temperature = config.temperature;
+  }
+  const effort = config.purpose === 'utility'
+    ? utilityReasoningEffort(providerId, config.model)
+    : undefined;
+  if (effort) body.reasoning_effort = effort;
+  return body;
+}
 
-  async streamChat(
-    messages: ChatMessage[],
-    config: LLMConfig,
-    callbacks: StreamCallbacks,
-    signal: AbortSignal
-  ) {
-    const body = {
-      model: config.model,
-      messages: toOpenAIMessages(messages),
-      temperature: config.temperature,
-      max_completion_tokens: config.maxTokens,
-      stream: true,
-    };
+/** A provider that speaks the OpenAI Chat Completions API through the BFF `/api/llm` proxy. */
+export function createChatCompletionsProvider(id: string, name: string): LLMProvider {
+  return {
+    id,
+    name,
+    supportsVision: true,
 
-    try {
-      const response = await fetch('/api/llm', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-llm-provider': 'openai',
-          'x-api-key': config.apiKey || '',
-        },
-        body: JSON.stringify(body),
-        signal,
-      });
+    async streamChat(
+      messages: ChatMessage[],
+      config: LLMConfig,
+      callbacks: StreamCallbacks,
+      signal: AbortSignal
+    ) {
+      const body = buildChatCompletionsBody(id, messages, config);
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`API error ${response.status}: ${errorText}`);
-      }
+      try {
+        const response = await fetch('/api/llm', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-llm-provider': id,
+            'x-api-key': config.apiKey || '',
+          },
+          body: JSON.stringify(body),
+          signal,
+        });
 
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error('No response body');
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`API error ${response.status}: ${errorText}`);
+        }
 
-      const decoder = new TextDecoder();
-      let buffer = '';
+        const reader = response.body?.getReader();
+        if (!reader) throw new Error('No response body');
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (signal.aborted) break;
+        const decoder = new TextDecoder();
+        let buffer = '';
 
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() ?? '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (signal.aborted) break;
 
-        for (const line of lines) {
-          const trimmed = line.trim();
-          if (!trimmed || !trimmed.startsWith('data: ')) continue;
-          const data = trimmed.slice(6);
-          if (data === '[DONE]') {
-            callbacks.onDone();
-            return;
-          }
-          try {
-            const parsed = JSON.parse(data);
-            const content = parsed.choices?.[0]?.delta?.content;
-            if (content) {
-              callbacks.onToken(content);
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() ?? '';
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed || !trimmed.startsWith('data: ')) continue;
+            const data = trimmed.slice(6);
+            if (data === '[DONE]') {
+              callbacks.onDone();
+              return;
             }
-          } catch {
-              continue;
+            try {
+              const parsed = JSON.parse(data);
+              const content = parsed.choices?.[0]?.delta?.content;
+              if (content) {
+                callbacks.onToken(content);
+              }
+            } catch {
+                continue;
+            }
           }
         }
-      }
 
-      callbacks.onDone();
-    } catch (error) {
-      if (signal.aborted) return;
-      callbacks.onError(error instanceof Error ? error : new Error(String(error)));
-    }
-  },
-};
+        callbacks.onDone();
+      } catch (error) {
+        if (signal.aborted) return;
+        callbacks.onError(error instanceof Error ? error : new Error(String(error)));
+      }
+    },
+  };
+}
+
+export const OpenAIProvider: LLMProvider = createChatCompletionsProvider('openai', 'OpenAI');

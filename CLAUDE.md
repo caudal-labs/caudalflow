@@ -70,7 +70,7 @@ src/                             # Frontend React app
 ├── stores/                      # flowStore, chatStore, settingsStore, workspaceStore
 ├── services/
 │   ├── llm.ts                   # Streaming orchestrator
-│   └── providers/               # LLM providers: mock, openai, anthropic
+│   └── providers/               # LLM providers: mock, openai, anthropic, gemini, custom; models.ts = model catalog + per-model params
 ├── types/                       # chat.ts, flow.ts, workspace.ts
 └── utils/                       # systemPrompts.ts, nodeLayout.ts, image.ts
 
@@ -93,7 +93,7 @@ apps/
 ```
 Browser (React)  ──►  BFF (Hono :4000)  ──►  LangGraph Agent (:8133)
        │                    │
-       │                    └──► LLM APIs (Anthropic/OpenAI — proxied)
+       │                    └──► LLM APIs (Anthropic/OpenAI/Gemini — proxied)
        │
        └──► CopilotKit sidebar ◄──► Agent via BFF /api/copilotkit
 ```
@@ -127,6 +127,7 @@ Every provider implements `LLMProvider` interface (`services/providers/types.ts`
 - `id`, `name`, `streamChat(messages, config, callbacks, signal)`
 - Registered in `services/providers/registry.ts`
 - Providers use raw `fetch` with SSE streaming — no SDKs
+- `services/providers/models.ts` holds default models and which request params each model accepts (no `temperature` for Claude or OpenAI reasoning models; low effort for utility calls like title generation)
 - Real LLM requests are proxied through the BFF (API keys stored server-side in `apps/agent/.env`)
 
 ### Key Patterns
@@ -215,7 +216,13 @@ ANTHROPIC_API_KEY=sk-...
 OPENAI_API_KEY=sk-...
 GEMINI_API_KEY=...
 AGENT_RUNTIME=gemini-flash-deep  # or: openai, anthropic, noop
-AGENT_TEMPERATURE=0
+# Optional model overrides (defaults: claude-opus-5-5, gpt-6.2-sol, gemini-4-hydrogen)
+ANTHROPIC_MODEL=...
+OPENAI_MODEL=...
+GEMINI_MODEL=...
+# Optional: only set for models that accept sampling params
+# (current Claude and OpenAI reasoning models reject temperature)
+AGENT_TEMPERATURE=
 ```
 
 ### BFF (optional overrides)

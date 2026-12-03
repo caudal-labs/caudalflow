@@ -27,4 +27,6 @@ export interface LLMConfig {
   temperature: number;
   maxTokens: number;
   mockDelay: number;
+  /** 'utility' marks short internal calls (e.g. title generation): providers use low reasoning effort. */
+  purpose?: 'chat' | 'utility';
 }

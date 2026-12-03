@@ -12,22 +12,37 @@ app.use(
   '*',
   cors({
     origin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173',
-    allowHeaders: ['Content-Type', 'Authorization', 'x-llm-provider', 'x-api-key'],
+    allowHeaders: ['Content-Type', 'Authorization', 'x-llm-provider', 'x-api-key', 'anthropic-beta'],
     allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
   }),
 );
 
 // LLM provider configs
-const providerConfig: Record<string, { url: string; authHeader: (key: string) => Record<string, string>; envKey: string }> = {
+interface ProviderProxyConfig {
+  url: string;
+  authHeader: (key: string) => Record<string, string>;
+  envKey: string;
+  /** Request headers passed through to the provider unchanged when present. */
+  forwardHeaders?: string[];
+}
+
+const providerConfig: Record<string, ProviderProxyConfig> = {
   anthropic: {
     url: 'https://api.anthropic.com/v1/messages',
-    authHeader: (key) => ({ 'x-api-key': key, 'anthropic-version': '2023-06-01' }),
+    authHeader: (key) => ({ 'x-api-key': key, 'anthropic-version': '2026-10-21' }),
     envKey: 'ANTHROPIC_API_KEY',
+    forwardHeaders: ['anthropic-beta'],
   },
   openai: {
     url: 'https://api.openai.com/v1/chat/completions',
     authHeader: (key) => ({ Authorization: `Bearer ${key}` }),
     envKey: 'OPENAI_API_KEY',
+  },
+  gemini: {
+    // Gemini API's OpenAI-compatible Chat Completions endpoint
+    url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    authHeader: (key) => ({ Authorization: `Bearer ${key}` }),
+    envKey: 'GEMINI_API_KEY',
   },
 };
 
@@ -47,10 +62,17 @@ app.post('/api/llm', async (c) => {
     return c.json({ error: `Missing API key. Configure it in Settings or set ${cfg.envKey} environment variable.` }, 502);
   }
 
+  const forwarded: Record<string, string> = {};
+  for (const name of cfg.forwardHeaders ?? []) {
+    const value = c.req.header(name);
+    if (value) forwarded[name] = value;
+  }
+
   const upstream = await fetch(cfg.url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...forwarded,
       ...cfg.authHeader(apiKey),
     },
     body: c.req.raw.body,
@@ -81,21 +103,21 @@ app.post('/api/agent', async (c) => {
       apiKey = process.env.ANTHROPIC_API_KEY;
       if (!apiKey) return c.json({ error: 'Missing ANTHROPIC_API_KEY' }, 500);
       const anthropic = createAnthropic({ apiKey });
-      model = anthropic('claude-sonnet-4-20250514');
+      model = anthropic(process.env.ANTHROPIC_MODEL ?? 'claude-opus-5-5');
       break;
     }
     case 'openai': {
       apiKey = process.env.OPENAI_API_KEY;
       if (!apiKey) return c.json({ error: 'Missing OPENAI_API_KEY' }, 500);
       const openai = createOpenAI({ apiKey });
-      model = openai('gpt-4o-mini');
+      model = openai(process.env.OPENAI_MODEL ?? 'gpt-6.2-sol');
       break;
     }
     case 'gemini': {
       apiKey = process.env.GEMINI_API_KEY;
       if (!apiKey) return c.json({ error: 'Missing GEMINI_API_KEY' }, 500);
       const google = createGoogleGenerativeAI({ apiKey });
-      model = google('gemini-2.0-flash');
+      model = google(process.env.GEMINI_MODEL ?? 'gemini-4-hydrogen');
       break;
     }
     default:

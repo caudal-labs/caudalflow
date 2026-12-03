@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useSettingsStore } from '../settingsStore';
+import { migrateLLMConfig, useSettingsStore } from '../settingsStore';
 
 const INITIAL_CONFIG = {
   providerId: 'mock',
@@ -35,14 +35,30 @@ describe('settingsStore', () => {
       useSettingsStore.getState().updateLLMConfig({ providerId: 'openai' });
       const config = useSettingsStore.getState().llmConfig;
       expect(config.providerId).toBe('openai');
-      expect(config.model).toBe('gpt-4o-mini');
+      expect(config.model).toBe('gpt-6.2-sol');
     });
 
     it('sets Anthropic defaults when switching to anthropic provider', () => {
       useSettingsStore.getState().updateLLMConfig({ providerId: 'anthropic' });
       const config = useSettingsStore.getState().llmConfig;
       expect(config.providerId).toBe('anthropic');
-      expect(config.model).toBe('claude-sonnet-4-5-20250929');
+      expect(config.model).toBe('claude-opus-5-5');
+    });
+
+    it('sets Gemini defaults when switching to gemini provider', () => {
+      useSettingsStore.getState().updateLLMConfig({ providerId: 'gemini' });
+      const config = useSettingsStore.getState().llmConfig;
+      expect(config.model).toBe('gemini-4-hydrogen');
+      expect(config.endpoint).toBe(
+        'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+      );
+    });
+
+    it('clears model and endpoint when switching to custom', () => {
+      useSettingsStore.getState().updateLLMConfig({ providerId: 'custom' });
+      const config = useSettingsStore.getState().llmConfig;
+      expect(config.model).toBe('');
+      expect(config.endpoint).toBe('');
     });
 
     it('does not override model when staying on the same provider', () => {
@@ -112,5 +128,25 @@ describe('settingsStore', () => {
       useSettingsStore.getState().setSystemPrompt('Be brief.');
       expect(useSettingsStore.getState().systemPrompt).toBe('Be brief.');
     });
+  });
+});
+
+describe('migrateLLMConfig', () => {
+  it('moves a saved retired default model to the current default', () => {
+    expect(migrateLLMConfig({ ...INITIAL_CONFIG, providerId: 'openai', model: 'gpt-4o-mini' }).model)
+      .toBe('gpt-6.2-sol');
+    expect(
+      migrateLLMConfig({ ...INITIAL_CONFIG, providerId: 'anthropic', model: 'claude-sonnet-4-5-20250929' }).model
+    ).toBe('claude-opus-5-5');
+  });
+
+  it('keeps a model the user chose', () => {
+    const config = { ...INITIAL_CONFIG, providerId: 'anthropic', model: 'claude-haiku-5-5' };
+    expect(migrateLLMConfig(config)).toBe(config);
+  });
+
+  it('leaves custom providers alone', () => {
+    const config = { ...INITIAL_CONFIG, providerId: 'custom', model: 'gpt-4o-mini' };
+    expect(migrateLLMConfig(config)).toBe(config);
   });
 });

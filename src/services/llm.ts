@@ -49,7 +49,8 @@ export function generateTitle(
   const provider = getProvider(config.providerId);
   if (!provider) return;
 
-  const titleConfig: LLMConfig = { ...config, maxTokens: 20 };
+  // Room for the reasoning current models do before answering; the title itself is short.
+  const titleConfig: LLMConfig = { ...config, maxTokens: 1024, purpose: 'utility' };
   const messages: ChatMessage[] = [
     {
       id: 'system',

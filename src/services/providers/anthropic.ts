@@ -1,5 +1,10 @@
 import type { LLMProvider, StreamCallbacks } from './types';
 import type { ChatMessage, LLMConfig } from '../../types/chat';
+import {
+  ANTHROPIC_FALLBACK_BETA,
+  anthropicSupportsEffort,
+  anthropicSupportsFallback,
+} from './models';
 
 function toAnthropicMessages(messages: ChatMessage[]) {
   return messages.map((m) => {
@@ -24,6 +29,37 @@ function toAnthropicMessages(messages: ChatMessage[]) {
   });
 }
 
+const REFUSAL_MESSAGE = 'The model declined to answer this request.';
+
+/**
+ * Messages API request body. Sampling parameters (`temperature`) are not sent:
+ * current Claude models reject them. Utility calls run at low effort so thinking
+ * stays short; supported models get the server-side refusal fallback.
+ */
+export function buildAnthropicBody(
+  nonSystemMessages: ChatMessage[],
+  systemMessages: ChatMessage[],
+  config: LLMConfig
+): Record<string, unknown> {
+  const body: Record<string, unknown> = {
+    model: config.model,
+    messages: toAnthropicMessages(nonSystemMessages),
+    max_tokens: config.maxTokens,
+    stream: true,
+  };
+
+  if (systemMessages.length > 0) {
+    body.system = systemMessages.map((m) => m.content).join('\n\n');
+  }
+  if (config.purpose === 'utility' && anthropicSupportsEffort(config.model)) {
+    body.output_config = { effort: 'low' };
+  }
+  if (anthropicSupportsFallback(config.model)) {
+    body.fallbacks = 'default';
+  }
+  return body;
+}
+
 export const AnthropicProvider: LLMProvider = {
   id: 'anthropic',
   name: 'Anthropic',
@@ -38,26 +74,18 @@ export const AnthropicProvider: LLMProvider = {
     const systemMessages = messages.filter((m) => m.role === 'system');
     const nonSystemMessages = messages.filter((m) => m.role !== 'system');
 
-    const body: Record<string, unknown> = {
-      model: config.model,
-      messages: toAnthropicMessages(nonSystemMessages),
-      max_tokens: config.maxTokens,
-      temperature: config.temperature,
-      stream: true,
+    const body = buildAnthropicBody(nonSystemMessages, systemMessages, config);
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'x-llm-provider': 'anthropic',
+      'x-api-key': config.apiKey || '',
     };
-
-    if (systemMessages.length > 0) {
-      body.system = systemMessages.map((m) => m.content).join('\n\n');
-    }
+    if (body.fallbacks) headers['anthropic-beta'] = ANTHROPIC_FALLBACK_BETA;
 
     try {
       const response = await fetch('/api/llm', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-llm-provider': 'anthropic',
-          'x-api-key': config.apiKey || '',
-        },
+        headers,
         body: JSON.stringify(body),
         signal,
       });
@@ -72,6 +100,8 @@ export const AnthropicProvider: LLMProvider = {
 
       const decoder = new TextDecoder();
       let buffer = '';
+      let receivedText = false;
+      let refused = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -91,11 +121,20 @@ export const AnthropicProvider: LLMProvider = {
             const parsed = JSON.parse(data);
 
             if (parsed.type === 'content_block_delta' && parsed.delta?.type === 'text_delta') {
+              receivedText = true;
               callbacks.onToken(parsed.delta.text);
             }
 
+            if (parsed.type === 'message_delta' && parsed.delta?.stop_reason === 'refusal') {
+              refused = true;
+            }
+
             if (parsed.type === 'message_stop') {
-              callbacks.onDone();
+              if (refused && !receivedText) {
+                callbacks.onError(new Error(REFUSAL_MESSAGE));
+              } else {
+                callbacks.onDone();
+              }
               return;
             }
 

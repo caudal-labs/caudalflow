@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { listProviders } from '../../services/providers/registry';
 import { fetchModels, testConnection } from '../../services/providers/api';
+import { getDefaultModel, getModelOptions, supportsTemperature } from '../../services/providers/models';
 import { AppVersion } from './AppVersion';
 
 export function SettingsPanel() {
@@ -220,32 +221,44 @@ export function SettingsPanel() {
                   ))}
                 </select>
               ) : (
-                <input
-                  type="text"
-                  value={config.model}
-                  onChange={(e) => updateConfig({ model: e.target.value })}
-                  className={inputClass}
-                  placeholder={config.providerId === 'openai' ? 'gpt-4o-mini' : config.providerId === 'anthropic' ? 'claude-sonnet-4-20250514' : 'model-id'}
-                />
+                <>
+                  <input
+                    type="text"
+                    value={config.model}
+                    onChange={(e) => updateConfig({ model: e.target.value })}
+                    className={inputClass}
+                    list="model-suggestions"
+                    placeholder={getDefaultModel(config.providerId) ?? 'model-id'}
+                  />
+                  <datalist id="model-suggestions">
+                    {getModelOptions(config.providerId).map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.label}
+                      </option>
+                    ))}
+                  </datalist>
+                </>
               )}
             </div>
-            <div>
-              <label className={labelClass}>{t('settings.temperature')}</label>
-              <input
-                type="range"
-                min="0"
-                max="2"
-                step="0.1"
-                value={config.temperature}
-                onChange={(e) =>
-                  updateConfig({ temperature: parseFloat(e.target.value) })
-                }
-                className="w-full accent-accent-500"
-              />
-              <div className="text-xs text-text-muted text-right">
-                {config.temperature}
+            {supportsTemperature(config.providerId, config.model) && (
+              <div>
+                <label className={labelClass}>{t('settings.temperature')}</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="2"
+                  step="0.1"
+                  value={config.temperature}
+                  onChange={(e) =>
+                    updateConfig({ temperature: parseFloat(e.target.value) })
+                  }
+                  className="w-full accent-accent-500"
+                />
+                <div className="text-xs text-text-muted text-right">
+                  {config.temperature}
+                </div>
               </div>
-            </div>
+            )}
             <div>
               <label className={labelClass}>{t('settings.maxTokens')}</label>
               <input

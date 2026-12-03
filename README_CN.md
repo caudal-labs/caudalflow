@@ -77,9 +77,10 @@ CaudalFlow 为你提供一个无限画布，每个对话都是一个节点。选
 
 | 提供商 | 模型 | 状态 |
 |--------|------|------|
-| **Anthropic** | Claude Sonnet, Opus, Haiku | 支持 |
-| **OpenAI** | GPT-4o, GPT-4o-mini, o1 等 | 支持 |
-| **Google Gemini** | Gemini 模型（仅代理） | 支持 |
+| **Anthropic** | Claude Opus 5.5（默认）、Sonnet 5.5、Haiku 5.5、Fable 5.2 | 支持 |
+| **OpenAI** | GPT-6.2 Sol（默认）、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna | 支持 |
+| **Google Gemini** | Gemini 4 Hydrogen（默认）、Gemini 4 Neon、Gemini 4 Carbon、Gemini 3.8 Flash | 支持 |
+| **Custom** | 任何兼容 OpenAI 的服务（Ollama、LM Studio、OpenRouter、vLLM…） | 支持 |
 | **Mock** | 模拟响应 | 内置（用于开发） |
 
 添加新提供商只需四个文件，其余应用零更改 — 参见 [贡献指南](CONTRIBUTING.md)。
@@ -251,7 +252,7 @@ npm run dev:bff         # BFF 服务器（端口 4000）
             │  LangGraph 代理     │
             │  (Python)           │
             │  ┌───────┬────────┐ │
-            │  │Claude │ GPT-4o │ │
+            │  │Claude │ GPT    │ │
             │  │Gemini │  ...   │ │
             │  └───────┴────────┘ │
             └─────────────────────┘
