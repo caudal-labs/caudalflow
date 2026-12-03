@@ -8,8 +8,7 @@ import { useChatStore } from '../../stores/chatStore';
 import { useFlowStore } from '../../stores/flowStore';
 import { useNodeCopilotChat } from '../../hooks/useNodeCopilotChat';
 import { streamChat } from '../../services/llm';
-import { calculateBranchPosition } from '../../utils/nodeLayout';
-import { getBranchSystemPrompt } from '../../utils/systemPrompts';
+import { createBranchFromMessage, createBranchNode } from '../../utils/branching';
 import { ChatNodeHeader } from './ChatNodeHeader';
 import { ChatMessageList } from './ChatMessageList';
 import { ChatInput } from './ChatInput';
@@ -267,58 +266,42 @@ export function ChatNodeComponent({ id, data, selected }: NodeProps<ChatNode>) {
     useChatStore.getState().removeConversation(id);
   }, [id]);
 
+  // If maximized, restore the node to its original size/position before branching
+  const restoreFromMaximized = useCallback(() => {
+    const flowStore = useFlowStore.getState();
+    const node = flowStore.nodes.find((n) => n.id === id);
+    if (!node?.data.maximized) return;
+    const w = (node.data._prevWidth as number) ?? 400;
+    const h = (node.data._prevHeight as number) ?? 500;
+    const prevX = (node.data._prevX as number) ?? node.position.x;
+    const prevY = (node.data._prevY as number) ?? node.position.y;
+    flowStore.setNodes(
+      flowStore.nodes.map((n) =>
+        n.id === id
+          ? {
+              ...n,
+              data: { ...n.data, maximized: false },
+              style: { ...n.style, width: w, height: h },
+              position: { x: prevX, y: prevY },
+            }
+          : n,
+      ),
+    );
+  }, [id]);
+
+  const handleBranchFromMessage = useCallback(
+    (messageId: string) => {
+      restoreFromMaximized();
+      createBranchFromMessage(id, messageId);
+    },
+    [id, restoreFromMaximized],
+  );
+
   const handleExplore = useCallback(
     (selectedText: string, prompt: string) => {
-      const flowStore = useFlowStore.getState();
-      let parentNode = flowStore.nodes.find((n) => n.id === id);
-      if (!parentNode) return;
-
-      // If maximized, restore to original size/position first
-      if (parentNode.data.maximized) {
-        const w = (parentNode.data._prevWidth as number) ?? 400;
-        const h = (parentNode.data._prevHeight as number) ?? 500;
-        const prevX =
-          (parentNode.data._prevX as number) ?? parentNode.position.x;
-        const prevY =
-          (parentNode.data._prevY as number) ?? parentNode.position.y;
-        flowStore.setNodes(
-          flowStore.nodes.map((n) =>
-            n.id === id
-              ? {
-                  ...n,
-                  data: { ...n.data, maximized: false },
-                  style: { ...n.style, width: w, height: h },
-                  position: { x: prevX, y: prevY },
-                }
-              : n,
-          ),
-        );
-        // Re-read updated node
-        parentNode = useFlowStore.getState().nodes.find((n) => n.id === id)!;
-      }
-
-      const childCount = flowStore.getChildCount(id);
-      const position = calculateBranchPosition(parentNode, childCount);
-
-      const newNodeId = flowStore.addChatNode(position, {
-        topic: selectedText,
-        parentNodeId: id,
-        branchText: selectedText,
-        collapsed: false,
-      });
-
-      flowStore.addEdge(id, newNodeId, selectedText);
-
-      // Initialize conversation with branch context
-      const chatStore = useChatStore.getState();
-      chatStore.initConversation(newNodeId);
-
-      const parentMessages = chatStore
-        .getMessages(id)
-        .map((m) => ({ role: m.role, content: m.content }));
-
-      const systemPrompt = getBranchSystemPrompt(topic, parentMessages);
-      chatStore.addMessage(newNodeId, "system", systemPrompt);
+      restoreFromMaximized();
+      const newNodeId = createBranchNode(id, selectedText);
+      if (!newNodeId) return;
 
       // First user message: popup input + highlighted text
       const firstMessage = prompt
@@ -367,7 +350,7 @@ export function ChatNodeComponent({ id, data, selected }: NodeProps<ChatNode>) {
         );
       }, 100);
     },
-    [id, topic],
+    [id, restoreFromMaximized],
   );
 
   const updateColor = (newColor?: string) => {
@@ -603,7 +586,11 @@ export function ChatNodeComponent({ id, data, selected }: NodeProps<ChatNode>) {
         </div>
       )}
 
-      <ChatMessageList nodeId={id} onExplore={handleExplore} />
+      <ChatMessageList
+        nodeId={id}
+        onExplore={handleExplore}
+        onBranchFromMessage={handleBranchFromMessage}
+      />
       <ChatInput nodeId={id} onSend={sendMessage} onCancel={cancelStream} />
     </div>
   );

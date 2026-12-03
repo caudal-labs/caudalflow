@@ -12,15 +12,22 @@ import { SelectionPopup } from './SelectionPopup';
 interface ChatMessageListProps {
   nodeId: string;
   onExplore: (selectedText: string, prompt: string) => void;
+  onBranchFromMessage: (messageId: string) => void;
 }
 
-export function ChatMessageList({ nodeId, onExplore }: ChatMessageListProps) {
+export function ChatMessageList({ nodeId, onExplore, onBranchFromMessage }: ChatMessageListProps) {
   const { t } = useTranslation();
   const allMessages = useChatStore((s) => s.conversations[nodeId]?.messages ?? []);
+  const isStreaming = useChatStore((s) => s.conversations[nodeId]?.isStreaming ?? false);
   const showSystemPrompts = useSettingsStore((s) => s.showSystemPrompts);
   const messages = useMemo(
     () => showSystemPrompts ? allMessages : allMessages.filter((m) => m.role !== 'system'),
     [allMessages, showSystemPrompts]
+  );
+  const lastMessageId = messages[messages.length - 1]?.id;
+  const lastAssistantId = useMemo(
+    () => [...messages].reverse().find((m) => m.role === 'assistant')?.id,
+    [messages]
   );
   const edges = useFlowStore((s) => s.edges);
   const exploredTexts = useMemo(
@@ -31,7 +38,9 @@ export function ChatMessageList({ nodeId, onExplore }: ChatMessageListProps) {
     [edges, nodeId]
   );
   const containerRef = useRef<HTMLDivElement>(null);
-  const scrollRef = useAutoScroll(messages);
+  // Also re-scroll when streaming ends, since that's when the action row appears
+  const scrollDeps = useMemo(() => [messages, isStreaming], [messages, isStreaming]);
+  const scrollRef = useAutoScroll(scrollDeps);
   const { selection, handleMouseUp, clearSelection } = useTextSelection(containerRef);
   const [popupOpen, setPopupOpen] = useState(false);
 
@@ -66,7 +75,14 @@ export function ChatMessageList({ nodeId, onExplore }: ChatMessageListProps) {
         ) : (
           <div className="py-2 space-y-1">
             {messages.map((msg) => (
-              <ChatMessage key={msg.id} message={msg} exploredTexts={exploredTexts} />
+              <ChatMessage
+                key={msg.id}
+                message={msg}
+                exploredTexts={exploredTexts}
+                hideActions={isStreaming && msg.id === lastMessageId}
+                actionsAlwaysVisible={msg.id === lastAssistantId}
+                onBranch={onBranchFromMessage}
+              />
             ))}
           </div>
         )}

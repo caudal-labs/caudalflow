@@ -93,7 +93,10 @@
     "askSomething": "问点什么...",
     "askQuestionToStart": "提出问题开始探索",
     "attachImage": "附加图片",
-    "imagesNotSupported": "提供商不支持图片"
+    "imagesNotSupported": "提供商不支持图片",
+    "copyMessage": "复制消息",
+    "copiedMessage": "已复制",
+    "branchFromMessage": "从此消息新开分支"
   },
   "node": {
     "expand": "展开",
