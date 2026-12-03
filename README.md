@@ -48,7 +48,9 @@ It's how research actually works: diverge, explore, converge.
 
 ### AI Copilot
 
-A CopilotKit-powered sidebar with a LangGraph agent that doesn't just talk about your canvas — it operates it. The copilot can create nodes, branch conversations, merge threads, highlight findings, and delete nodes on your behalf. It sees the full canvas state in real time and reasons about your workspace before acting.
+An assistant sidebar that doesn't just talk about your canvas — it operates it. The copilot can create nodes, branch conversations, merge threads, highlight findings, and delete nodes on your behalf. It sees the full canvas state on every step and reasons about your workspace before acting.
+
+The copilot runs on **the same provider, model and API key you picked in Settings** — Anthropic, OpenAI, Gemini, DeepSeek, Qwen, Fireworks or any OpenAI-compatible server. It needs the BFF (`npm run dev:bff`).
 
 The copilot exposes 12 tools to the agent: `createChatNode`, `createBranchFromNode`, `mergeChatNodes`, `appendNodeMessage`, `deleteChatNode`, `updateChatNode`, `focusChatNode`, `highlightWorkspaceFinding`, and four generative UI renders.
 
@@ -87,6 +89,8 @@ Plug in your preferred AI backend:
 | **Fireworks AI** | Open models: DeepSeek V4.1 Flash (default), DeepSeek V4 Pro, Kimi K3.1 Pro, Kimi K3, Qwen4 Max, GLM-5.3 | Supported |
 | **Custom** | Any OpenAI-compatible server (Ollama, LM Studio, OpenRouter, vLLM…) | Supported |
 | **Mock** | Simulated responses | Built-in (for development) |
+
+Every provider except Mock also powers the copilot sidebar.
 
 **DeepSeek and Qwen work from mainland China.** For Qwen, choose the region in Settings — China (Beijing) or International (Singapore) — to match where your Alibaba Cloud Model Studio API key was created; keys only work in their own region. To use a workspace-specific Model Studio endpoint, set `DASHSCOPE_BASE_URL` on the BFF.
 
@@ -160,7 +164,7 @@ npm run dev:ui          # Frontend only
 npm run dev:bff         # BFF server (port 4000)
 ```
 
-Configure API key in Settings panel — no environment variables needed! Optionally, the BFF can hold the keys instead (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY`, `FIREWORKS_API_KEY` in `apps/agent/.env`).
+Configure API key in Settings panel — no environment variables needed! Optionally, the BFF can hold the keys instead (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY`, `FIREWORKS_API_KEY` in the BFF environment, e.g. `apps/agent/.env` with `npm run dev:bff`). The copilot sidebar uses the same key: the one from Settings, else the BFF's.
 
 > **Your keys stay on your machine.** API keys are stored in browser localStorage and sent directly to the provider.
 
@@ -196,11 +200,11 @@ This is the killer feature — it lets you run parallel research threads and the
 
 ### AI Copilot
 
-The copilot sidebar connects the frontend to a LangGraph Python agent through a Hono BFF:
+The copilot sidebar talks to a TypeScript agent in the Hono BFF (`/api/agent`, Vercel AI SDK), so it deploys anywhere the BFF does:
 
-1. **State sync** — the frontend subscribes to `flowStore`, `chatStore`, and `workspaceStore` and pushes a snapshot to the agent on every change (debounced 80 ms, deduplicated by JSON serialization)
-2. **Tool calls** — the agent calls frontend tools (`createChatNode`, `mergeChatNodes`, etc.) that directly mutate the Zustand stores
-3. **Generative UI** — four render tools return React components (branch proposals, merge plans, node previews, charts) that appear inline in the copilot chat
+1. **One step per request** — the browser sends the conversation, a fresh canvas snapshot and the Settings provider/model; the BFF streams back text and tool calls from that provider
+2. **Tool calls run in the browser** — the canvas tools (`createChatNode`, `mergeChatNodes`, etc.) have no server-side code; the browser validates the arguments, mutates the Zustand stores and sends the results back, and the loop repeats until the model is done (max 12 steps)
+3. **Generative UI** — four render tools show React components (branch proposals, merge plans, node previews, charts) inline in the copilot chat
 
 The agent sees: active workspace, all nodes and edges, conversations (with message limits to fit context windows), selected nodes, merge context, and current LLM config.
 
@@ -235,8 +239,8 @@ Everything persists to localStorage with debounced auto-save.
 │        └──────────────┼─────────────┘                │
 │                       ▼                              │
 │         ┌──────────────────────┐                     │
-│         │  CopilotKit Bridge   │ ← 12 frontend tools │
-│         │  (state sync 80 ms)  │ ← generative UI     │
+│         │  Copilot sidebar     │ ← 12 tools run here │
+│         │  (useAgent loop)     │ ← generative UI     │
 │         └──────────┬───────────┘                     │
 │                    │                                 │
 │  ┌─────────────────┼──────────────────┐              │
@@ -246,26 +250,21 @@ Everything persists to localStorage with debounced auto-save.
 │  │  └──────────┴──────────┴────────┘  │              │
 │  └────────────────────────────────────┘              │
 └──────────────────────┬───────────────────────────────┘
-                       │ /api/copilotkit
+                       │ /api/llm, /api/agent
                        ▼
             ┌─────────────────────┐
             │    BFF (Hono)       │
-            │  CopilotKit Runtime │
-            │  + LLM proxy        │
+            │  LLM proxy + agent  │
+            │  (one provider      │
+            │   table for both)   │
             └──────────┬──────────┘
                        │
                        ▼
-            ┌─────────────────────┐
-            │  LangGraph Agent    │
-            │  (Python)           │
-            │  ┌───────┬────────┐ │
-            │  │Claude │ GPT    │ │
-            │  │Gemini │  ...   │ │
-            │  └───────┴────────┘ │
-            └─────────────────────┘
+     Anthropic · OpenAI · Gemini · DeepSeek · Qwen
+              Fireworks · OpenAI-compatible
 ```
 
-The canvas works standalone in the browser (direct LLM calls, no backend needed). The BFF and agent are optional — they power the copilot sidebar.
+The canvas works with the mock provider without any backend. Real providers go through the BFF, which also powers the copilot sidebar.
 
 ### Provider System
 
@@ -317,12 +316,9 @@ npm test               # Run unit tests
 npm run test:watch     # Tests in watch mode
 npm run preview        # Preview production build
 
-# Copilot stack
-npm run dev:copilot    # Launch frontend + BFF + agent concurrently
+# With real providers and the copilot sidebar
 npm run dev:ui         # Frontend only (alias for dev)
-npm run dev:bff        # BFF server (Hono, port 4000)
-npm run dev:agent      # LangGraph agent (port 8133)
-npm run install:agent  # Create Python venv + install agent deps
+npm run dev:bff        # BFF server (Hono, port 4000): LLM proxy + copilot agent
 ```
 
 ### Project Structure
@@ -331,8 +327,8 @@ npm run install:agent  # Create Python venv + install agent deps
 src/
 ├── components/
 │   ├── canvas/        # Canvas, CanvasControls, MergeSelectionPopup
-│   ├── copilot/       # CopilotKitProviderShell, CanvasCopilotBridge,
-│   │                  # BranchProposalCard, ChartRenderer, canvasAgentState
+│   ├── copilot/       # CustomCopilotChat (sidebar), tool cards,
+│   │                  # canvasHandlers, canvasAgentState
 │   ├── nodes/         # ChatNode, ChatMessage, ChatInput, SelectionPopup
 │   ├── edges/         # TopicEdge (custom edge renderer)
 │   └── ui/            # SettingsPanel, HelpGuide, WorkspaceSelector
@@ -341,13 +337,14 @@ src/
 ├── stores/            # flowStore, chatStore, settingsStore, workspaceStore
 ├── services/
 │   ├── llm.ts         # Streaming orchestrator
-│   └── providers/     # LLM providers: mock, openai, anthropic
+│   ├── agent/         # Copilot: tool schemas, agent loop, SSE client
+│   └── providers/     # LLM providers: mock, openai, anthropic, gemini, deepseek, qwen, fireworks, custom
 ├── types/             # chat.ts, flow.ts, workspace.ts
 └── utils/             # systemPrompts.ts, nodeLayout.ts
 
 apps/
-├── agent/             # Python LangGraph agent (multi-LLM, CopilotKit SDK)
-├── bff/               # Hono BFF — CopilotKit Runtime + LLM proxy
+├── agent/             # Legacy Python LangGraph agent (not used by the app)
+├── bff/               # Hono BFF — LLM proxy + copilot agent (/api/agent)
 └── mcp/               # Reserved for MCP integration
 ```
 

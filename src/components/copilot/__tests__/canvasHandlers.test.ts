@@ -5,6 +5,7 @@ import {
   focusNode,
   numberStyleValue,
   createNodeAtEnd,
+  handleCreateChatNode,
   handleCreateBranchFromNode,
   handleMergeChatNodes,
   handleDeleteChatNode,
@@ -82,6 +83,21 @@ describe('createNodeAtEnd', () => {
     const fifth = useFlowStore.getState().nodes.find((n) => n.id === fifthId);
     // count=4 → x = 80 + (4%4)*460 = 80, y = 80 + floor(4/4)*560 = 640
     expect(fifth?.position).toEqual({ x: 80, y: 640 });
+  });
+});
+
+describe('handleCreateChatNode', () => {
+  it('creates a labeled node seeded with an assistant message', () => {
+    const result = handleCreateChatNode({ topic: 'Rome', initialAssistantMessage: 'Hello', label: 'Start', color: '#22c55e' });
+    const nodeId = result.replace('created node ', '');
+    const node = useFlowStore.getState().nodes.find((n) => n.id === nodeId);
+    expect(node?.data).toMatchObject({ topic: 'Rome', label: 'Start', color: '#22c55e' });
+    expect(useChatStore.getState().getMessages(nodeId)).toMatchObject([{ role: 'assistant', content: 'Hello' }]);
+  });
+
+  it('creates an empty conversation without a seed message', () => {
+    const nodeId = handleCreateChatNode({ topic: 'Empty' }).replace('created node ', '');
+    expect(useChatStore.getState().getMessages(nodeId)).toEqual([]);
   });
 });
 

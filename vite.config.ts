@@ -15,7 +15,7 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/api/copilotkit': {
+      '/api/agent': {
         target: process.env.BFF_URL ?? 'http://localhost:4000',
         changeOrigin: true,
       },

@@ -48,7 +48,9 @@ CaudalFlow 为你提供一个无限画布，每个对话都是一个节点。选
 
 ### AI 副驾驶
 
-一个由 CopilotKit 驱动的侧边栏，配合 LangGraph 代理，不仅谈论你的画布 — 它还能操作它。副驾驶可以创建节点、分支对话、合并线程、高亮发现，并代表你删除节点。它实时查看完整的画布状态，在行动之前推理你的工作区。
+一个助手侧边栏，不仅谈论你的画布 — 它还能操作它。副驾驶可以创建节点、分支对话、合并线程、高亮发现，并代表你删除节点。它在每一步都能看到完整的画布状态，在行动之前推理你的工作区。
+
+副驾驶使用**你在设置中选择的同一提供商、模型和 API Key** — Anthropic、OpenAI、Gemini、DeepSeek、通义千问、Fireworks 或任何 OpenAI 兼容服务。需要运行 BFF（`npm run dev:bff`）。
 
 副驾驶向代理暴露了 12 个工具：`createChatNode`、`createBranchFromNode`、`mergeChatNodes`、`appendNodeMessage`、`deleteChatNode`、`updateChatNode`、`focusChatNode`、`highlightWorkspaceFinding`，以及四个生成式 UI 渲染。
 
@@ -87,6 +89,8 @@ CaudalFlow 为你提供一个无限画布，每个对话都是一个节点。选
 | **Fireworks AI** | 开源模型：DeepSeek V4.1 Flash（默认）、DeepSeek V4 Pro、Kimi K3.1 Pro、Kimi K3、Qwen4 Max、GLM-5.3 | 支持 |
 | **Custom** | 任何兼容 OpenAI 的服务（Ollama、LM Studio、OpenRouter、vLLM…） | 支持 |
 | **Mock** | 模拟响应 | 内置（用于开发） |
+
+除 Mock 外，所有提供商也都可以驱动副驾驶侧边栏。
 
 **DeepSeek 和通义千问在中国内地可直接使用。** 使用通义千问时，请在设置中选择地域 — 中国内地（北京）或国际（新加坡）— 与创建阿里云百炼 API Key 时的地域保持一致；API Key 仅在其所属地域有效。如需使用业务空间专属的百炼接入地址，请在 BFF 上设置 `DASHSCOPE_BASE_URL`。
 
@@ -160,7 +164,7 @@ npm run dev:ui          # 仅前端
 npm run dev:bff         # BFF 服务器（端口 4000）
 ```
 
-在设置面板中配置 API Key — 无需环境变量！也可以选择把密钥放在 BFF 上（在 `apps/agent/.env` 中设置 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY`、`DEEPSEEK_API_KEY`、`DASHSCOPE_API_KEY`、`FIREWORKS_API_KEY`）。
+在设置面板中配置 API Key — 无需环境变量！也可以选择把密钥放在 BFF 上（在 BFF 环境中设置 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY`、`DEEPSEEK_API_KEY`、`DASHSCOPE_API_KEY`、`FIREWORKS_API_KEY`，例如使用 `npm run dev:bff` 时写入 `apps/agent/.env`）。副驾驶侧边栏使用同一个密钥：优先使用设置中的密钥，否则使用 BFF 的密钥。
 
 > **你的密钥留在你的机器上。** API 密钥存储在浏览器 localStorage 中，直接发送给提供商。
 
@@ -196,11 +200,11 @@ npm run dev:bff         # BFF 服务器（端口 4000）
 
 ### AI 副驾驶
 
-副驾驶侧边栏通过 Hono BFF 将前端连接到 LangGraph Python 代理：
+副驾驶侧边栏连接 Hono BFF 中的 TypeScript 代理（`/api/agent`，Vercel AI SDK），因此可以部署在 BFF 能运行的任何地方：
 
-1. **状态同步** — 前端订阅 `flowStore`、`chatStore` 和 `workspaceStore`，并在每次更改时向代理推送快照（80ms 防抖，通过 JSON 序列化去重）
-2. **工具调用** — 代理调用前端工具（`createChatNode`、`mergeChatNodes` 等），直接修改 Zustand stores
-3. **生成式 UI** — 四个渲染工具返回 React 组件（分支提案、合并计划、节点预览、图表），出现在副驾驶聊天中
+1. **每次请求一步** — 浏览器发送对话、最新的画布快照以及设置中的提供商/模型；BFF 流式返回该提供商的文本和工具调用
+2. **工具在浏览器中执行** — 画布工具（`createChatNode`、`mergeChatNodes` 等）没有服务端代码；浏览器校验参数、修改 Zustand stores 并回传结果，循环直到模型完成（最多 12 步）
+3. **生成式 UI** — 四个渲染工具在副驾驶聊天中显示 React 组件（分支提案、合并计划、节点预览、图表）
 
 代理可以看到：活动工作区、所有节点和边、对话（带消息限制以适应上下文窗口）、选定节点、合并上下文和当前 LLM 配置。
 
@@ -235,8 +239,8 @@ npm run dev:bff         # BFF 服务器（端口 4000）
 │        └──────────────┼─────────────┘                │
 │                       ▼                              │
 │         ┌──────────────────────┐                     │
-│         │  CopilotKit Bridge   │ ← 12 个前端工具     │
-│         │  (状态同步 80ms)     │ ← 生成式 UI         │
+│         │  副驾驶侧边栏        │ ← 12 个工具在此执行 │
+│         │  (useAgent 循环)     │ ← 生成式 UI         │
 │         └──────────┬───────────┘                     │
 │                    │                                 │
 │  ┌─────────────────┼──────────────────┐              │
@@ -246,26 +250,20 @@ npm run dev:bff         # BFF 服务器（端口 4000）
 │  │  └──────────┴──────────┴────────┘  │              │
 │  └────────────────────────────────────┘              │
 └──────────────────────┬───────────────────────────────┘
-                       │ /api/copilotkit
+                       │ /api/llm, /api/agent
                        ▼
             ┌─────────────────────┐
             │    BFF (Hono)       │
-            │  CopilotKit 运行时  │
-            │  + LLM 代理        │
+            │  LLM 代理 + 副驾驶  │
+            │  （共用一张提供商表）│
             └──────────┬──────────┘
                        │
                        ▼
-            ┌─────────────────────┐
-            │  LangGraph 代理     │
-            │  (Python)           │
-            │  ┌───────┬────────┐ │
-            │  │Claude │ GPT    │ │
-            │  │Gemini │  ...   │ │
-            │  └───────┴────────┘ │
-            └─────────────────────┘
+     Anthropic · OpenAI · Gemini · DeepSeek · 通义千问
+              Fireworks · OpenAI 兼容服务
 ```
 
-画布可以在浏览器中独立运行（直接 LLM 调用，无需后端）。BFF 和代理是可选的 — 它们驱动副驾驶侧边栏。
+使用 Mock 提供商时画布无需任何后端。真实提供商通过 BFF 访问，BFF 同时驱动副驾驶侧边栏。
 
 ### 提供商系统
 
@@ -317,12 +315,9 @@ npm test               # 运行单元测试
 npm run test:watch     # 监视模式下的测试
 npm run preview        # 预览生产构建
 
-# 副驾驶栈
-npm run dev:copilot    # 同时启动前端 + BFF + 代理
+# 使用真实提供商和副驾驶侧边栏
 npm run dev:ui         # 仅前端（dev 的别名）
-npm run dev:bff        # BFF 服务器（Hono，端口 4000）
-npm run dev:agent      # LangGraph 代理（端口 8133）
-npm run install:agent  # 创建 Python 虚拟环境 + 安装代理依赖
+npm run dev:bff        # BFF 服务器（Hono，端口 4000）：LLM 代理 + 副驾驶
 ```
 
 ### 项目结构
@@ -331,8 +326,8 @@ npm run install:agent  # 创建 Python 虚拟环境 + 安装代理依赖
 src/
 ├── components/
 │   ├── canvas/        # Canvas, CanvasControls, MergeSelectionPopup
-│   ├── copilot/       # CopilotKitProviderShell, CanvasCopilotBridge,
-│   │                  # BranchProposalCard, ChartRenderer, canvasAgentState
+│   ├── copilot/       # CustomCopilotChat（侧边栏）、工具卡片、
+│   │                  # canvasHandlers, canvasAgentState
 │   ├── nodes/         # ChatNode, ChatMessage, ChatInput, SelectionPopup
 │   ├── edges/         # TopicEdge（自定义边渲染器）
 │   └── ui/            # SettingsPanel, HelpGuide, WorkspaceSelector
@@ -341,13 +336,14 @@ src/
 ├── stores/            # flowStore, chatStore, settingsStore, workspaceStore
 ├── services/
 │   ├── llm.ts         # 流式编排器
-│   └── providers/     # LLM 提供商：mock, openai, anthropic
+│   ├── agent/         # 副驾驶：工具定义、代理循环、SSE 客户端
+│   └── providers/     # LLM 提供商：mock, openai, anthropic, gemini, deepseek, qwen, fireworks, custom
 ├── types/             # chat.ts, flow.ts, workspace.ts
 └── utils/             # systemPrompts.ts, nodeLayout.ts
 
 apps/
-├── agent/             # Python LangGraph 代理（多 LLM，CopilotKit SDK）
-├── bff/               # Hono BFF — CopilotKit 运行时 + LLM 代理
+├── agent/             # 旧版 Python LangGraph 代理（应用不再使用）
+├── bff/               # Hono BFF — LLM 代理 + 副驾驶（/api/agent）
 └── mcp/               # 预留 MCP 集成
 ```
 

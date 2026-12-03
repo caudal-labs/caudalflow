@@ -1,55 +1,29 @@
-export interface AgentMessage {
-  id: string;
-  role: 'user' | 'assistant' | 'system';
-  content: string;
-  toolCalls?: ToolCall[];
-  timestamp: number;
+/** Wire protocol between the sidebar (`useAgent`) and the BFF `/api/agent` route. */
+import type { ModelMessage } from 'ai';
+
+export type { ModelMessage };
+
+/** The part of the Settings LLM config the agent needs. The API key travels in the `x-api-key` header, like `/api/llm`. */
+export interface AgentLLMSettings {
+  providerId: string;
+  model?: string;
+  endpoint?: string;
+  region?: string;
+  temperature?: number;
 }
 
-export interface ToolCall {
-  id: string;
-  name: string;
-  args: Record<string, unknown>;
+export interface AgentRequestBody {
+  /** The whole agent conversation so far, including tool calls and tool results. */
+  messages: ModelMessage[];
+  /** Snapshot from `buildCanvasAgentState()`, rebuilt for every step. */
+  canvasState: unknown;
+  llmConfig: AgentLLMSettings;
 }
 
-export interface ToolResult {
-  toolCallId: string;
-  result: unknown;
-}
-
-export interface CanvasState {
-  nodes: unknown[];
-  edges: unknown[];
-  conversations: Record<string, unknown>;
-  activeNodeId?: string;
-  selectedNodeIds?: string[];
-  mergeContext?: {
-    parentIds: string[];
-    action: string;
-  };
-}
-
-export interface AgentRequest {
-  message: string;
-  canvasState: CanvasState;
-  threadId: string;
-}
-
-export interface AgentResponse {
-  type: 'text' | 'tool_call' | 'error';
-  content?: string;
-  toolCall?: ToolCall;
-  error?: string;
-}
-
-export type AgentEventType = 
-  | 'message_start'
-  | 'text_delta'
-  | 'tool_call'
-  | 'message_end'
-  | 'error';
-
-export interface AgentEvent {
-  type: AgentEventType;
-  data: unknown;
-}
+/** Server-sent events, one JSON object per `data:` line. */
+export type AgentEvent =
+  | { type: 'text_delta'; delta: string }
+  | { type: 'tool_call'; toolCallId: string; toolName: string; input: unknown }
+  /** End of one model step: the assistant messages to append to the history (keeps reasoning for the next step). */
+  | { type: 'step_finish'; finishReason: string; messages: ModelMessage[] }
+  | { type: 'error'; error: string };

@@ -2,7 +2,6 @@ import { StrictMode, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReactFlowProvider } from '@xyflow/react';
 import { Canvas } from './components/canvas/Canvas';
-import { CopilotKitProviderShell } from './components/copilot/CopilotKitProviderShell';
 import { CustomCopilotChat } from './components/copilot/CustomCopilotChat';
 import { usePersistence } from './hooks/usePersistence';
 import { useSettingsStore } from './stores/settingsStore';
@@ -58,10 +57,8 @@ function AppInner() {
 
 export default function App() {
   return (
-    <CopilotKitProviderShell>
-      <ReactFlowProvider>
-        <AppInner />
-      </ReactFlowProvider>
-    </CopilotKitProviderShell>
+    <ReactFlowProvider>
+      <AppInner />
+    </ReactFlowProvider>
   );
 }
