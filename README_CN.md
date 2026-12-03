@@ -23,7 +23,9 @@
 </p>
 
 <p align="center">
-  <video src="https://github.com/user-attachments/assets/a2cc3f5d-cf6b-42e9-a4ac-3f561fe871a7" width="800" autoplay loop muted playsinline></video>
+  <a href="docs/media/caudalflow-demo.mp4"><img src="docs/media/caudalflow-demo.gif" width="800" alt="CaudalFlow 演示：分支、并行探索、合并"></a>
+  <br>
+  <a href="docs/media/caudalflow-demo.mp4"><strong>▶ 观看完整演示（1:27）</strong></a>
 </p>
 
 ---
