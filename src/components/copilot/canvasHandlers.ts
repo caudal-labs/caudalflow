@@ -5,25 +5,8 @@ import { getBranchSystemPrompt, getMergeSystemPrompt } from '../../utils/systemP
 import type { ChatNode } from '../../types/flow';
 import type { MessageRole } from '../../types/chat';
 
-export function numberStyleValue(value: unknown, fallback: number): number {
-  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
-}
-
-export function focusNode(
-  nodeId: string,
-  setCenter: (x: number, y: number, opts: { zoom: number; duration: number }) => void,
-): boolean {
-  const node = useFlowStore.getState().nodes.find((item) => item.id === nodeId);
-  if (!node) return false;
-
-  const width = numberStyleValue(node.style?.width, 400);
-  const height = numberStyleValue(node.style?.height, 500);
-  setCenter(node.position.x + width / 2, node.position.y + height / 2, {
-    zoom: 0.9,
-    duration: 350,
-  });
-  return true;
-}
+// Pan/highlight logic is shared with the UI (bookmarks) and lives in utils/focusNode.
+export { focusNode, numberStyleValue } from '../../utils/focusNode';
 
 export function createNodeAtEnd(topic: string): string {
   const flow = useFlowStore.getState();

@@ -21,6 +21,7 @@ import { SettingsPanel } from '../ui/SettingsPanel';
 import { WorkspaceSelector } from '../ui/WorkspaceSelector';
 import { MergeSelectionPopup } from './MergeSelectionPopup';
 import { WelcomePopup } from '../ui/WelcomePopup';
+import { BookmarksPanel } from '../ui/BookmarksPanel';
 import { calculateMergePosition } from '../../utils/nodeLayout';
 import { getMergeSystemPrompt } from '../../utils/systemPrompts';
 import { streamChat } from '../../services/llm';
@@ -323,6 +324,7 @@ export function Canvas() {
         </ReactFlow>
         <CanvasControls />
         <SettingsPanel />
+        <BookmarksPanel />
         <WelcomePopup />
         {selectedNodes.length >= 2 && (
           <MergeSelectionPopup

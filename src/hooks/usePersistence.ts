@@ -3,6 +3,8 @@ import i18n from '../i18n';
 import { useFlowStore } from '../stores/flowStore';
 import { useChatStore } from '../stores/chatStore';
 import { useWorkspaceStore } from '../stores/workspaceStore';
+import { useBookmarkStore, selectWorkspaceBookmarks } from '../stores/bookmarkStore';
+import { rehomeBookmarks } from '../utils/bookmarks';
 import type { WorkspaceData, WorkspaceFile } from '../types/workspace';
 
 const DEBOUNCE_MS = 1000;
@@ -109,6 +111,7 @@ export function exportWorkspace() {
       edges: flow.edges,
       conversations: chat.conversations,
     },
+    bookmarks: selectWorkspaceBookmarks(useBookmarkStore.getState().bookmarks, workspace.id),
   };
 
   const blob = new Blob([JSON.stringify(file, null, 2)], {
@@ -132,6 +135,7 @@ export function importWorkspace(file: File) {
       let name: string;
       let systemPrompt: string | undefined;
       let data: WorkspaceData;
+      let bookmarks: unknown;
 
       // Support both new versioned format and legacy format
       if (parsed.type === 'caudalflow-workspace' && parsed.version === 1) {
@@ -139,6 +143,7 @@ export function importWorkspace(file: File) {
         name = wsFile.metadata.name;
         systemPrompt = wsFile.metadata.systemPrompt;
         data = wsFile.data;
+        bookmarks = wsFile.bookmarks;
       } else if (parsed.nodes) {
         // Legacy format: plain {nodes, edges, conversations}
         name = 'Imported Workspace';
@@ -161,6 +166,7 @@ export function importWorkspace(file: File) {
 
       const newId = wsStore.createWorkspace(name);
       if (systemPrompt) wsStore.setWorkspaceSystemPrompt(newId, systemPrompt);
+      useBookmarkStore.getState().setWorkspaceBookmarks(newId, rehomeBookmarks(bookmarks, newId));
 
       // Save the imported data to the new workspace's storage
       const importedData: WorkspaceData = {

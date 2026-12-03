@@ -2,8 +2,16 @@ import { useState, useCallback, useEffect } from 'react';
 
 interface SelectionState {
   text: string;
+  /** Id of the chat message the selection starts in (from its `data-message-id`), if any. */
+  messageId: string | null;
   x: number;
   y: number;
+}
+
+/** Finds the id of the chat message element that contains a DOM node. */
+export function messageIdFromNode(node: Node | null): string | null {
+  const element = node instanceof Element ? node : node?.parentElement ?? null;
+  return element?.closest<HTMLElement>('[data-message-id]')?.dataset.messageId ?? null;
 }
 
 export function useTextSelection(containerRef: React.RefObject<HTMLDivElement | null>) {
@@ -34,6 +42,7 @@ export function useTextSelection(containerRef: React.RefObject<HTMLDivElement | 
 
     setSelection({
       text,
+      messageId: messageIdFromNode(range.startContainer),
       x: rect.left - containerRect.left + rect.width / 2,
       y: rect.top - containerRect.top - 8,
     });

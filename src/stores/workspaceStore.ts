@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { WorkspaceMetadata } from '../types/workspace';
+import { useBookmarkStore } from './bookmarkStore';
 
 interface WorkspaceState {
   workspaces: WorkspaceMetadata[];
@@ -63,6 +64,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
 
         // Remove the workspace data from localStorage
         localStorage.removeItem(`caudalflow-workspace-${id}`);
+        useBookmarkStore.getState().clearBookmarks(id);
 
         if (remaining.length === 0) {
           // No workspaces left — create a new default

@@ -18,6 +18,7 @@ import { HelpGuidePanel } from '../ui/HelpGuide';
 import { Tooltip } from '../ui/Tooltip';
 import { calculateAutoLayoutPositions } from '../../utils/nodeLayout';
 import { useFlowStore } from '../../stores/flowStore';
+import { BookmarksToggleButton } from './BookmarksToggleButton';
 
 export function CanvasControls() {
   const { t } = useTranslation();
@@ -125,6 +126,7 @@ export function CanvasControls() {
             <Network size={18} />
           </button>
         </Tooltip>
+        <BookmarksToggleButton className={btnClass} />
         <div className="h-px bg-border my-0.5" />
         <Tooltip content={t(`settings.theme${theme.charAt(0).toUpperCase() + theme.slice(1)}`)}>
           <button onClick={handleThemeToggle} className={btnClass}>

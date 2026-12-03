@@ -140,3 +140,14 @@ html, body, #root {
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--text-muted);
 }
+
+/* Brief pulse on a node after navigating to it (e.g. from a bookmark) */
+@keyframes node-highlight-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 0 4px var(--accent-500); }
+}
+
+.node-highlight {
+  border-color: var(--accent-500) !important;
+  animation: node-highlight-pulse 0.8s ease-in-out 2;
+}

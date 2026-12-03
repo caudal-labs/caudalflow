@@ -131,6 +131,18 @@
     "branchFromSelection": "从选中文本分支",
     "branch": "分支"
   },
+  "bookmarks": {
+    "title": "书签",
+    "bookmark": "书签",
+    "bookmarkSelection": "将选中文本加入书签",
+    "saved": "已保存",
+    "clearAll": "全部清除",
+    "close": "关闭",
+    "empty": "在任意对话中选择文本并加入书签，以便快速访问",
+    "goTo": "前往节点",
+    "remove": "移除",
+    "nodeMissing": "节点已不存在"
+  },
   "delete": {
     "deleteChat": "删除此对话？",
     "deleteDescription": "这将删除\"{{topic}}\"及其对话历史。",

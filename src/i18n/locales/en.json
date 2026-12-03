@@ -131,6 +131,18 @@
     "branchFromSelection": "Branch from selection",
     "branch": "Branch"
   },
+  "bookmarks": {
+    "title": "Bookmarks",
+    "bookmark": "Bookmark",
+    "bookmarkSelection": "Bookmark selection",
+    "saved": "Saved",
+    "clearAll": "Clear all",
+    "close": "Close",
+    "empty": "Select text in any conversation and bookmark it for quick access",
+    "goTo": "Go to node",
+    "remove": "Remove",
+    "nodeMissing": "Node no longer exists"
+  },
   "delete": {
     "deleteChat": "Delete this chat?",
     "deleteDescription": "This removes \"{{topic}}\" and its conversation history.",
